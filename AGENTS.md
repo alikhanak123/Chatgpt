@@ -64,6 +64,10 @@ The **admin page** is at `/admin`: it shows all kids and activity and holds the 
 | `public/newgames.js` | Dots and Boxes, Find the Ships, Word Search, Draw and Guess, Quick Ludo: each written once as rules, played online (games.js) or vs computer (openKit). |
 | `public/verse.js`, `stories.js`, `surah.js` | Verse of the day, weekly Prophet story + quiz, learn a surah line by line. Quran text/audio always fetched from alquran.cloud, never typed by hand. |
 | `public/knowledge.js` | Learning content for the games: Balloon Words words and Quiz Time questions by topic (science, space, world, animals, English, general, salah), a maths question maker, and Word Search themes. Add more by adding lines. |
+| `public/sounds.js` | Little sounds made with Web Audio (no sound files): `sfx(name)`, mute switch kept in localStorage (`salah-sound`). |
+| `public/gifts.js` | Mystery Gift blind boxes: collectible plushies in 4 series (Sparkle & Sweet, Cosy Critters, Cool Crew, Glow Squad for 9+) with rarities. One welcome box + one per full prayer day from 2026-12-16, or buy one for 10 stars. The child picks the box style (never guessed from gender). |
+| `public/screenpet.js` | The pet that runs around the bottom of the screen (greets, gallops to a ticked prayer, victory lap on all 5, sleeps at night, buddy pet playdates). Uses `petRig()` from pet3d.js. Can be switched off in settings (localStorage `salah-screenpet`). |
+| `public/learn.js` | Learn tab: 99 Names of Allah (fetched from AlAdhan `asmaAlHusna`, shown as transliteration + English meaning) with flash cards and a quiz, and Maths Sprint. |
 | `public/shop.js` | Pet shop: stars = pet food earned − spent; hats, toys, garden items drawn in pet3d.js. |
 | `android/` | Sideload Android app (WebView of the live site) with downloads, printing, sharing, Back button and prayer-time notifications. Build: `sh android/build.sh`. |
 | `public/models/*.glb` | 3D animal models. Licences are in `public/models/CREDITS.txt`; keep the credit line shown under the pet. |
@@ -95,7 +99,7 @@ The **admin page** is at `/admin`: it shows all kids and activity and holds the 
   - `users/{uid}/private/settings` holds `parentPinHash`.
   - `users/{uid}/private/reward` holds the prayer money reward: `{currency, show, plan:{mode:'month'|'each', prize, target, each}, months:{YYYY-MM:{plan, bonus, note, paid}}}`. Only the grown-up login (or admin) can write it; the child reads it.
   - `users/{uid}.theme` is the child's chosen theme (day, ocean, candy, jungle, space).
-  - `users/{uid}` also holds: `bonusFood` (extra pet food from challenges/stories/surahs), `spent` + `shop{owned, hat, toy, deco}` (pet shop), `today{day, verse, sticker, game, surah, story}` and `ch{day, claimed}` (daily challenges), `stories{week: id}`, `surahs{n: true}`.
+  - `users/{uid}` also holds: `bonusFood` (extra pet food from challenges/stories/surahs), `spent` + `shop{owned, hat, toy, deco}` (pet shop), `today{day, verse, sticker, game, surah, story}` and `ch{day, claimed}` (daily challenges), `stories{week: id}`, `surahs{n: true}`, `gifts{style, opened, bought, got:{itemId: count}}` (Mystery Gift), `names` ("1,2,3": 99 Names learned).
   - `chats/{uidA}_{uidB}/msgs/{id}` = `{from, text, t}`: buddy chat (uids sorted). Only buddies can read/write; each child's grown-up login can read; `config/app.chatOff` switches chat off.
   - `marks/{uid}_{YYYY-MM}` holds one kid's month: `{uid, month, days:{DD:{fajr:'p'|'l'|'m'|'e', …, tahajjud, ishraq}}, checked:{DD:{fajr:true…}}, qaza:{DD:{fajr:'pending'|'ok'}}}`.
   - `leaderboard/{uid}` holds numbers only: `{wk, w, wb, mk, m, mb, t}`.

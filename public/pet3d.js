@@ -334,3 +334,30 @@ async function start(api, opts){
   }
   api.dispose = dispose; api.ready = true;
 }
+
+// ---------- one pet model, ready to animate anywhere (used by the pet that runs around the screen, screenpet.js) ----------
+// Returns {THREE, RoomEnvironment, holder (turn this to face left/right), mixer, actions:{idle, walk, run, happy, sleep}, anim, height}
+const RUN_CLIP = {dog:"Gallop", husky:"Gallop", fox:"Gallop", pony:"Run", rabbit:"Bunny_walk", frog:"Frog_Jump"};
+export async function petRig(type){
+  await loadThree();
+  const cfg = MODELS[type]; if (!cfg) throw new Error("no model");
+  const gltf = await loadModel(type), model = SkeletonUtils.clone(gltf.scene);
+  let head = null;
+  model.traverse(o => { if (o.isMesh){ o.frustumCulled = false; } if (o.isBone && !head && /^head$/i.test(o.name)) head = o; });
+  const mixer = new THREE.AnimationMixer(model), actions = {};
+  for (const k of ["idle", "walk", "happy", "sleep"]){ const c = clipFor(gltf, cfg[k]); if (c) actions[k] = mixer.clipAction(c); }
+  const rc = clipFor(gltf, RUN_CLIP[type]); if (rc) actions.run = mixer.clipAction(rc);
+  if (actions.happy) actions.happy.setLoop(THREE.LoopOnce, 1);
+  const measure = () => { if (actions.idle){ actions.idle.play(); mixer.update(0); } model.updateMatrixWorld(true); return new THREE.Box3().setFromObject(model, true); };
+  const size = measure().getSize(new THREE.Vector3());
+  model.scale.multiplyScalar(1 / Math.max(size.y, 1e-6));          // 1 unit tall
+  const b2 = measure(), c2 = b2.getCenter(new THREE.Vector3());
+  model.position.x -= c2.x; model.position.z -= c2.z; model.position.y -= b2.min.y; model.updateMatrixWorld(true);
+  let face = 0;
+  if (head){ const hp = head.getWorldPosition(new THREE.Vector3()); if (Math.hypot(hp.x, hp.z) > .12) face = Math.atan2(hp.x, hp.z); }
+  actions.idle?.stop();
+  const holder = new THREE.Group(), turn = new THREE.Group(); turn.rotation.y = -face; turn.add(model); holder.add(turn);
+  const anim = animator(model, holder);
+  const len = new THREE.Box3().setFromObject(holder, true).getSize(new THREE.Vector3());
+  return {THREE, RoomEnvironment, holder, mixer, actions, anim, length:Math.max(len.x, len.z)};
+}

@@ -64,6 +64,7 @@ export function initNudges(ctx){
         el("button",{class:"btn primary sm", onclick:() => { pop.remove(); next(); }}, "Thanks!")));
     for (let i = 0; i < 10; i++){ const e = img(s.icon, "np-rain"); e.style.left = `${Math.random()*100}%`; e.style.animationDelay = `${Math.random()*600}ms`; pop.append(e); }
     document.body.append(pop);
+    if (from) ctx.onPop?.(n.from);      // their pet runs over to say hi (screenpet.js)
     setTimeout(() => { if (pop.isConnected){ pop.remove(); next(); } }, 7000);
   }
 
