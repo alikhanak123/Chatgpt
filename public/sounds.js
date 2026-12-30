@@ -53,6 +53,8 @@ const SOUNDS = {
   ribbit: () => [0, .12].forEach(t => note(180, t, .1, "square", .12, 120)),
   neigh:  () => note(900, 0, .45, "sawtooth", .08, 500),
   squeak: () => note(1400, 0, .1, "sine", .2, 1900),
+  peep:   () => [0, .1].forEach(t => note(1500, t, .07, "sine", .16, 1900)),
+  honk:   () => { note(260, 0, .16, "sawtooth", .1, 210); note(230, .18, .14, "sawtooth", .09, 190); },
   snore:  () => noise(0, .9, .1, 200, 350),
 };
 export function sfx(name){
@@ -60,4 +62,4 @@ export function sfx(name){
   try { SOUNDS[name](); } catch {}
 }
 // the sound each pet makes when you tap it
-export const PET_SOUND = {dog:"woof", husky:"woof", fox:"squeak", cat:"meow", parrot:"chirp", rabbit:"squeak", pony:"neigh", frog:"ribbit", plant:"sparkle"};
+export const PET_SOUND = {dog:"woof", husky:"woof", fox:"squeak", cat:"meow", parrot:"chirp", rabbit:"squeak", pony:"neigh", frog:"ribbit", plant:"sparkle", penguin:"peep", pelican:"honk"};

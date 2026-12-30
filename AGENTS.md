@@ -55,8 +55,8 @@ The **admin page** is at `/admin`: it shows all kids and activity and holds the 
 | `public/chesskit.js` | Chess rules and engine. |
 | `public/nudges.js` | Stickers/nudges between buddies (Realtime Database). |
 | `public/pet.js` | The pet programme: pet list, levels, the pet panel, the pet chooser, and a 2D fallback. |
-| `public/pet3d.js` | 3D pet scene (three.js): loads GLB models, lighting, garden, calm wandering, crown/bow/stars by level. |
-| `public/petrig.js` | Hand-made rigging: realistic eyes, cat walk cycle, parrot (macaw) skeleton and animation. |
+| `public/zoo/` | The 3D pets and squishies (three.js), all sculpted by us: `critter.js` (sculpting), `pets.js` (11 pets), `playground.js` (pet window: garden, beach, snow; ball, treat, bubbles, trick, walk; buddy visits), `squishies.js` + `squish.js` (squishy toys), `stage.js` (one shared renderer, slows down gracefully on weak phones), `mesh/*.bin.gz` (ready-made pet shapes so phones load fast). |
+| `public/squishies.js` | Squishy collection. Squishies are EARNED (owner's rule): 1 step per prayer from `SQUISH_START` + `users/{uid}.squishTasks` (finished tasks, only goes up); first at 5 steps, then every 8. Never make them free. Squishy profile pictures unlock the same way. |
 | `public/admin.js` | The `/admin` page. |
 | `public/rewards.js` | Prayer money rewards: calculation, the child's card, the grown-up's settings. |
 | `public/chat.js` | Buddy chat with safety filters (no links/phone numbers, kind-words filter). |
@@ -66,13 +66,13 @@ The **admin page** is at `/admin`: it shows all kids and activity and holds the 
 | `public/knowledge.js` | Learning content for the games: Balloon Words words and Quiz Time questions by topic (science, space, world, animals, English, general, salah), a maths question maker, and Word Search themes. Add more by adding lines. |
 | `public/sounds.js` | Little sounds made with Web Audio (no sound files): `sfx(name)`, mute switch kept in localStorage (`salah-sound`). |
 | `public/gifts.js` | Mystery Gift blind boxes: collectible plushies in 4 series (Sparkle & Sweet, Cosy Critters, Cool Crew, Glow Squad for 9+) with rarities. One welcome box + one per full prayer day from 2026-12-16, or buy one for 10 stars. The child picks the box style (never guessed from gender). |
-| `public/scene.js` | The little Omani town (SVG) in the sky header. Its colours are the `--land-*` CSS variables, one set per `data-sky` and theme. |
+| Sky header (in `index.html`, `#town`) | Hills (`img/hills-*.webp`) and one hot-air balloon per prayer that takes off when the prayer is ticked. Owner's rule: no mosque scenery and no pet on the home page. |
 | `public/buddies.js` | Buddy requests: ask, approve with the grown-up PIN, name cards. |
-| `public/screenpet.js` | The pet that lives in the town scene at the top of the Salah page, so it never covers text (greets, gallops to a ticked prayer, victory lap on all 5, sleeps at night, buddy pet playdates). Uses `petRig()` from pet3d.js. Can be switched off in settings (localStorage `salah-screenpet`). |
+| `public/pet3d.js`, `petrig.js`, `screenpet.js`, `scene.js`, `models/` | OLD pets and town, no longer used anywhere. Safe to delete. |
 | `public/learn.js` | Learn tab: 99 Names of Allah (fetched from AlAdhan `asmaAlHusna`, shown as transliteration + English meaning) with flash cards and a quiz, and Maths Sprint. |
-| `public/shop.js` | Pet shop: stars = pet food earned − spent; hats, toys, garden items drawn in pet3d.js. |
+| `public/shop.js` | Pet shop: stars = pet food earned − spent; hats, toys, garden items drawn in zoo/toys.js. |
 | `android/` | Sideload Android app (WebView of the live site) with downloads, printing, sharing, Back button and prayer-time notifications. Build: `sh android/build.sh`. |
-| `public/models/*.glb` | 3D animal models. Licences are in `public/models/CREDITS.txt`; keep the credit line shown under the pet. |
+| `public/img/kid-*.webp`, `face-*.webp` | The 3D profile pictures (`AVATARS` in `index.html`); they fill the whole circle. Never remove an avatar key: children have them saved. |
 | `public/img/*.png` | 3D Fluent emoji images used across the UI. |
 | `firestore.rules` | Firestore security rules. **Security-critical.** |
 | `database.rules.json` | Realtime Database security rules. **Security-critical.** |
@@ -132,7 +132,7 @@ The **admin page** is at `/admin`: it shows all kids and activity and holds the 
   npx -y firebase-tools@latest emulators:start --only hosting
   ```
   Then open http://localhost:5000.
-- Syntax check for a module: `node --check public/pet3d.js`. For `index.html`, copy the `<script type="module">` contents into a `.mjs` file and run `node --check` on it.
+- Syntax check for a module: `node --check public/pet.js`. For `index.html`, copy the `<script type="module">` contents into a `.mjs` file and run `node --check` on it.
 - Test on a phone-sized screen. Most kids use phones.
 
 ## 8. Publishing to Firebase: NOT done by ChatGPT

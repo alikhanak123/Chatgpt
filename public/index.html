@@ -104,7 +104,6 @@ img{user-select:none;-webkit-user-drag:none;max-width:100%}
 .bead.is-now .bi{animation:beadglow 2.2s ease-in-out infinite}
 @keyframes beadglow{0%,100%{box-shadow:0 0 0 3px #fff,0 0 0 6px color-mix(in srgb,#fff 0%,transparent),0 8px 16px -8px rgba(0,0,0,.45)}50%{box-shadow:0 0 0 3px #fff,0 0 0 10px color-mix(in srgb,#fff 35%,transparent),0 8px 16px -8px rgba(0,0,0,.45)}}
 .arc-note{position:relative;text-align:center;font-weight:900;font-size:.95rem;margin-top:2px;text-shadow:0 1px 3px rgba(0,0,0,.18)}
-@media (max-width:380px){.bead .bi{width:40px;height:40px}.bead .bi img{width:28px;height:28px}.arc{height:126px}}
 
 .panel{background:var(--surface);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
 .note{background:var(--surface-2);border-radius:16px;padding:10px 14px;font-size:.92rem}
@@ -129,6 +128,8 @@ img{user-select:none;-webkit-user-drag:none;max-width:100%}
 .avatar{border-radius:50%;flex:none;display:grid;place-items:center;position:relative;
   background:radial-gradient(circle at 35% 30%, #fff 0, var(--av-bg, #FFE3EE) 70%);box-shadow:inset 0 -4px 0 rgba(0,0,0,.06), 0 0 0 3px var(--surface)}
 .avatar img{width:74%;height:74%;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.18))}
+.avatar img.full{width:100%;height:100%;object-fit:cover;border-radius:50%;filter:none}
+.tab-ic img[src$=".webp"]{border-radius:50%}
 .av-48{width:48px;height:48px}.av-96{width:96px;height:96px}.av-110{width:110px;height:110px}.av-88{width:88px;height:88px}
 .av-btn{border:none;background:none;padding:0;border-radius:50%;position:relative}
 .av-btn .edit{position:absolute;right:0;bottom:2px;background:var(--grape);color:#fff;border-radius:99px;font-size:.66rem;font-weight:900;padding:2px 8px;box-shadow:0 2px 0 var(--grape-dk)}
@@ -304,10 +305,33 @@ body.gaming{overflow:hidden}
 .pet-lvl{color:var(--ok)}
 
 /* 3D pet */
-.pet-home.pet-3d{height:270px}
+.pet-home.pet-3d{height:clamp(300px,82vw,400px);background:linear-gradient(#7cc4fa,#dff3ff 60%,#a9d85f 61%)}
 .pet-home.pet-3d.small{height:150px;width:190px}
 .pet3d{position:absolute;inset:0;cursor:pointer}
-.pet3d canvas{width:100%!important;height:100%!important;display:block}
+.pet3d canvas{width:100%;height:100%;display:block;filter:saturate(1.22) contrast(1.03);touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.pet-frame{position:relative}.pet-frame .pet-lvl{position:absolute;left:12px;top:12px;z-index:2;background:rgba(255,255,255,.9);color:#1c2148}
+.pet-wait{position:absolute;left:50%;top:50%;width:46%;max-width:170px;transform:translate(-50%,-42%);opacity:.85}
+.play-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
+.play-btn{border:none;min-height:46px;padding:0 2px;border-radius:15px;background:var(--accent);color:var(--accent-ink,#fff);font-weight:900;font-size:.9rem;box-shadow:0 4px 0 var(--accent-dk);touch-action:manipulation}
+.play-btn:active,.play-btn[aria-pressed="true"]{transform:translateY(3px);box-shadow:0 1px 0 var(--accent-dk)}
+.play-btn[aria-pressed="true"]{background:var(--accent-dk)}
+.seg.corner{display:grid;grid-template-columns:1fr 1fr}.seg.corner button{min-height:44px;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* squishies */
+.sq-wrap{position:relative;height:clamp(320px,88vw,420px);border-radius:24px;overflow:hidden;background:linear-gradient(#b9e4ff,#ffe3ee)}
+.sq-stage{position:absolute;inset:0}.sq-stage canvas{width:100%;height:100%;display:block;filter:saturate(1.22) contrast(1.03);cursor:pointer;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sq-count{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(255,255,255,.88);color:#1c2148;border-radius:99px;padding:6px 14px;font-weight:900;font-size:.86rem;white-space:nowrap;pointer-events:none}
+.sq-dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.sq-dots:empty{display:none}
+.sq-dot{width:44px;height:44px;border:none;background:none;padding:7px;border-radius:50%}.sq-dot::before{content:"";display:block;width:100%;height:100%;border-radius:50%;background:var(--c);box-shadow:inset 0 -4px 6px rgba(0,0,0,.14)}
+.sq-dot[aria-pressed="true"]::before{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--ink)}
+.sq-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sq-chip,.sq-lock{border:3px solid transparent;border-radius:16px;background:var(--surface-2);padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.72rem;font-weight:900;text-align:center;line-height:1.15}
+.sq-chip img,.sq-lock img{width:54px;height:54px}.sq-chip[aria-pressed="true"]{border-color:var(--accent);background:var(--surface)}.sq-chip.locked span{color:var(--muted)}
+.sq-shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sq-shadow{filter:grayscale(1) brightness(.62) opacity(.42)}
+@media (prefers-color-scheme:dark){.sq-shadow{filter:grayscale(1) brightness(1.1) opacity(.35)}}
+.sq-goal{display:flex;align-items:center;gap:12px;background:var(--surface-2);border-radius:18px;padding:10px 12px}.sq-goal>img{width:58px;height:58px;flex:none}
+.squish-row>img{width:52px;height:52px;flex:none}
+.sq-won{display:flex;align-items:center;gap:12px;text-align:left;background:var(--surface-2);border-radius:18px;padding:8px 14px}.sq-won .nb-img{width:72px;height:72px;animation:none}
 .pet-zzz3d{position:absolute;width:44px;top:22%;left:56%;animation:float 2.2s ease-in-out infinite;pointer-events:none}
 .pet-3d .pet-heart{z-index:2}
 
@@ -441,8 +465,6 @@ body.gaming #guide-fab{display:none}
   .wrap{max-width:1280px;padding-inline:32px;gap:22px}
   .hero{padding:24px 32px 14px}
   .hero h1{font-size:2.8rem}
-  .arc{height:170px;margin-inline:12%}
-  .bead .bi{width:54px;height:54px}.bead .bi img{width:38px;height:38px}.bead .bl{font-size:.8rem}
   .cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:start}
   .col{display:flex;flex-direction:column;gap:22px;min-width:0}
   .side .scores{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -818,7 +840,7 @@ body.slim-sky .hero{padding-bottom:16px}
 @keyframes rise{from{transform:translateY(16px);opacity:.6}to{transform:none;opacity:1}}
 .av-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .av-pick{border:3px solid transparent;background:var(--surface-2);border-radius:18px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.72rem;font-weight:900;color:var(--muted)}
-.av-pick .avatar{width:50px;height:50px}
+.av-pick .avatar{width:64px;height:64px}.av-pick.locked{opacity:.55}.av-pick.locked img{filter:grayscale(1)}
 .av-pick[aria-pressed="true"]{border-color:var(--accent);color:var(--ink);background:var(--surface)}
 .actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 18px 8px 10px;border-radius:999px;font-weight:900;font-size:.95rem;z-index:20;max-width:calc(100% - 32px);display:flex;align-items:center;gap:8px;animation:rise .25s ease-out}
@@ -826,7 +848,6 @@ body.slim-sky .hero{padding-bottom:16px}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* ===== Screen pet, Mystery Gift, Learn, Ramadan (Dec 2026) ===== */
-#pet-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
 .spet{position:absolute;left:0;bottom:0;transform-origin:50% 100%;width:150px;height:126px;pointer-events:none;will-change:transform}
 .spet canvas{width:100%;height:100%;display:block}
 .spet-hit{position:absolute;left:28%;right:28%;top:30%;bottom:6%;border:none;background:none;padding:0;pointer-events:auto;cursor:pointer;border-radius:40%;-webkit-tap-highlight-color:transparent}
@@ -1029,29 +1050,46 @@ body.slim-sky .hero{padding-bottom:16px}
 @media (prefers-reduced-motion:reduce){.game-screen .sea::before,.game-screen .c4-disc.new{animation:none}}
 /* ===== end game arena ===== */
 
-/* ---------- the sky scene: a small Omani town under the prayer path. The pet lives here. ---------- */
-:root{--land-far:#8FB9DB;--land-mid:#B9C9A0;--land-near:#EBCB8E;--land-near2:#F3DBA8;--wall:#FFF6E4;--shade:#E4D0AE;--dome:#E7A93C;--gleam:#FFDc8A;--palm:#3C9163;--trunk:#9A6B42;--door:#8A5A34;--win:#7FA9C4;--dip:26px}
-:root[data-sky="dawn"]{--land-far:#8E5E8D;--land-mid:#74507F;--land-near:#5E4070;--land-near2:#6E4A7A;--wall:#E2A9A0;--shade:#B87F8C;--dome:#F0B070;--gleam:#FFD6A0;--palm:#43335F;--trunk:#3B2B52;--door:#5B3A5C;--win:#FFD98A}
-:root[data-sky="morning"]{--land-far:#A5C9E2;--land-mid:#C3D0A4}
-:root[data-sky="afternoon"]{--land-far:#8DB0C8;--land-mid:#BFBE8C;--land-near:#E6BE78;--land-near2:#F0CF90;--wall:#FFEFD0;--shade:#DDBE8E}
-:root[data-sky="sunset"]{--land-far:#8B3F70;--land-mid:#6C3264;--land-near:#4E2856;--land-near2:#5E3062;--wall:#E79A78;--shade:#B4656B;--dome:#FFB35C;--gleam:#FFD79A;--palm:#3A2150;--trunk:#33204A;--door:#5A2A4C;--win:#FFE08A}
-:root[data-sky="night"]{--land-far:#26235E;--land-mid:#1E1B4E;--land-near:#2A2560;--land-near2:#342E70;--wall:#59509A;--shade:#443C80;--dome:#8C7CD8;--gleam:#B5A8F2;--palm:#15133C;--trunk:#15133C;--door:#2A2560;--win:#FFD668}
-:root[data-theme="ocean"]{--land-far:#2B7FA8;--land-mid:#2F9DB0;--land-near:#F0D9A4;--land-near2:#F8E7BF;--wall:#FFFFFF;--shade:#CFE3EA;--dome:#1F9BC4;--gleam:#8FE0F2;--palm:#1E7F6D;--win:#7FB7CC}
-:root[data-theme="candy"]{--land-far:#F07DB2;--land-mid:#F9A6CB;--land-near:#FFE3C9;--land-near2:#FFF0DF;--wall:#FFFFFF;--shade:#FBD3E4;--dome:#B565D9;--gleam:#E2B4F5;--palm:#5BB99A;--trunk:#C98A6B;--win:#F29CC4}
-:root[data-theme="jungle"]{--land-far:#2B7F4C;--land-mid:#3E9A57;--land-near:#7CBF5B;--land-near2:#94D070;--wall:#FFF6DE;--shade:#D9CFA4;--dome:#E3A236;--gleam:#FFD98A;--palm:#1B6A40;--win:#8FB58A}
-:root[data-theme="space"]{--land-far:#3A2577;--land-mid:#2C1C60;--land-near:#43308A;--land-near2:#5440A0;--wall:#8A78D0;--shade:#6957AE;--dome:#D38CF0;--gleam:#F0C4FF;--palm:#1F1550;--trunk:#1F1550;--door:#33247A;--win:#FFD668}
-.town{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:max(100%,590px);max-width:660px;height:auto;display:block;overflow:visible}
+/* ---------- the sky scene: hills under a real sky, and one hot-air balloon per prayer. A balloon takes off when its prayer is ticked. ---------- */
+:root{--dip:26px;--hills:url(/img/hills-day.webp);--cloud:1}
+:root[data-sky="dawn"]{--hills:url(/img/hills-dawn.webp);--cloud:.8}
+:root[data-sky="sunset"]{--hills:url(/img/hills-sunset.webp);--cloud:.8}
+:root[data-sky="night"],:root[data-theme="space"]{--hills:url(/img/hills-night.webp);--cloud:.35}
 #town{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
-#town::after{content:"";position:absolute;left:0;right:0;bottom:0;height:20px;background:var(--land-near2);z-index:-1}
-.town .far{fill:var(--land-far)}.town .mid{fill:var(--land-mid)}.town .near{fill:var(--land-near)}.town .near2{fill:var(--land-near2)}
-.town .wall{fill:var(--wall)}.town .shade{fill:var(--shade)}.town .dome{fill:var(--dome)}.town .gleam{fill:var(--gleam);opacity:.75}.town .gold{fill:var(--gleam)}
-.town .leaf{fill:var(--palm)}.town .trunk{fill:var(--trunk)}.town .door{fill:var(--door)}.town .win{fill:var(--win)}
-:root[data-sky="night"] .town .win,:root[data-sky="sunset"] .town .win{filter:drop-shadow(0 0 3px var(--win))}
+#town .hills{position:absolute;left:0;right:0;bottom:0;height:190px;background:var(--hills) center bottom/auto 190px no-repeat}
+#town .cl{position:absolute;width:104px;opacity:var(--cloud);animation:sail 60s ease-in-out infinite alternate}
+#town .cl.a{left:-4%;top:74px}#town .cl.b{right:-6%;top:104px;width:84px;animation-duration:75s;animation-direction:alternate-reverse}#town .cl.c{left:60%;top:92px;width:64px;animation-duration:90s}
+@keyframes sail{from{transform:translateX(-14px)}to{transform:translateX(38px)}}
+#town .bow{position:absolute;left:50%;top:78px;width:330px;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;opacity:0;transition:opacity 2s 1s;
+  background:radial-gradient(closest-side,transparent 74%,#b197fc 75% 78%,#4dabf7 79% 82%,#51cf66 83% 86%,#ffd43b 87% 90%,#ff922b 91% 94%,#ff5d7d 95% 98%,transparent 99%)}
+.all-up #town .bow{opacity:.5}
+.all-up[data-sky="night"] #town .bow{opacity:.22}
+@media (min-width:700px){#town .hills{height:100%;background-size:max(100%,640px) auto;background-position:center bottom clamp(-110px,-8vw,-40px)}#town .bow{width:520px;top:60px}#town .cl{width:150px}#town .cl.b{width:120px}}
 .hero{padding:14px 16px 0}
-.hero .arc{margin:10px 6px 92px}
+.hero .arc{height:226px;margin:0 0 40px}
+body.has-now .hero .arc{margin-bottom:calc(20px + var(--dip))}
+.hero .bead{left:calc(10% + var(--i) * 20%);top:100%;transform:translate(-50%,-100%);gap:0;z-index:2;transition:top 2.4s cubic-bezier(.45,.05,.3,1);min-width:52px}
+.hero .bead .bi{width:auto;height:auto;border-radius:0;background:none;box-shadow:none;animation:none;display:block;transform-origin:50% 100%;transform:scale(.78);transition:transform 2.4s cubic-bezier(.45,.05,.3,1),filter 1s}
+.hero .bead .bi img{width:58px;height:81px;display:block;filter:drop-shadow(0 6px 6px rgba(20,30,70,.18))}
+.hero .bead.up{top:calc(98px + var(--lift,0px))}.hero .bead.up .bi{transform:scale(1);animation:bob 5s ease-in-out calc(var(--i) * -1.1s) infinite}
+.b-fajr,.b-isha{--lift:34px}.b-dhuhr,.b-maghrib{--lift:12px}
+.hero .bead:not(.up):not(.is-now) .bi{filter:saturate(.55) brightness(1.04) opacity(.86)}
+.hero .bead.s-m .bi,.hero .bead.s-e .bi{filter:grayscale(.9) opacity(.75)!important}
+.hero .bead.is-now .bi{animation:ready 1.8s ease-in-out infinite;filter:drop-shadow(0 0 12px rgba(255,236,150,.95))}
+@keyframes bob{0%,100%{translate:0 0;rotate:-1.6deg}50%{translate:0 -6px;rotate:1.6deg}}
+@keyframes ready{0%,100%{translate:0 0}50%{translate:0 -9px}}
+.hero .bead .bl{background:rgba(255,255,255,.9);color:#1c2148;border-radius:99px;padding:4px 7px;font-size:.72rem;text-shadow:none;white-space:nowrap;box-shadow:0 2px 5px rgba(20,30,70,.16)}
+.hero .bead.is-now .bl{background:#FFD84D}
+.hero .bead .bi::after{right:0;bottom:22px;box-shadow:0 0 0 2px #fff}
+.hero .bead.s-m .bi::after{content:"×";background:var(--miss)}
+.hero .bead.s-e .bi::after{content:"–";background:var(--exc)}
+:root[data-sky="night"] .hero .bead.up .bi{filter:brightness(1.12) drop-shadow(0 0 12px rgba(255,214,140,.55))}
+.hero .sun{z-index:0;transition:left 1s,top 1s}
+@media (max-width:360px){.hero .bead .bi img{width:50px;height:70px}.hero .bead .bl{font-size:.66rem;padding:4px 5px}}
+@media (min-width:700px){.hero .arc{height:262px}.hero .bead .bi img{width:76px;height:106px}.hero .bead.up{top:calc(126px + var(--lift,0px))}.hero .bead .bl{font-size:.8rem}}
+@media (prefers-reduced-motion:reduce){.hero .bead,.hero .bead .bi,#town .cl{animation:none!important;transition:none!important}}
 .hero .arc-note{position:absolute;left:0;right:0;bottom:10px;z-index:2;margin:0;text-shadow:none;font-size:.92rem;pointer-events:none}
-.hero .arc-note{color:#3B2A12}
-:root[data-sky="night"] .hero .arc-note,:root[data-sky="dawn"] .hero .arc-note,:root[data-sky="sunset"] .hero .arc-note,:root[data-theme="space"] .hero .arc-note{color:#fff}
+.hero .arc-note{color:#1c2148;width:max-content;max-width:94%;margin-inline:auto;background:rgba(255,255,255,.9);border-radius:99px;padding:5px 14px;font-size:.86rem}
 body.has-now .hero .arc-note{display:none}
 .sky-head{position:relative;z-index:3;display:flex;align-items:center;gap:10px;min-height:52px}
 .sky-title{flex:1;min-width:0}
@@ -1066,7 +1104,6 @@ body.has-tabs #guide-fab{display:none}
 .hero button:focus-visible{outline-color:#fff;box-shadow:0 0 0 5px rgba(20,16,60,.55)}
 body.slim-sky .hero{padding-bottom:14px}
 body.slim-sky #town{display:none}
-body.slim-sky #pet-layer{display:none}
 @media (min-width:700px){.hero .arc{max-width:760px;margin-inline:auto}}
 @media (max-width:380px){.sky-btn,.sky-tool{width:42px;height:42px}}
 
@@ -1091,7 +1128,6 @@ body.has-now .now-card{margin-top:calc(-18px - var(--dip));margin-inline:10px}
 
 body.has-tabs .toast{bottom:calc(98px + env(safe-area-inset-bottom,0px))}
 
-:root[data-sky="night"] .pet-home.pet-3d{background:linear-gradient(180deg,var(--sky-a) 0,var(--sky-b) 68%,color-mix(in srgb,var(--ground) 42%,#1B2352) 68% 100%)}
 
 .linkbtn{min-height:36px}
 .seg button{min-height:38px}
@@ -1197,7 +1233,7 @@ body.has-tabs .toast{bottom:calc(98px + env(safe-area-inset-bottom,0px))}
       <div id="sky-tools"></div>
       <button type="button" class="sky-btn" id="theme-btn" aria-label="Change theme" title="Change theme"><img src="/img/palette.png" alt=""></button>
     </div>
-    <div id="town" aria-hidden="true"></div>
+    <div id="town" aria-hidden="true"><img class="cl a" src="/img/sky-cloud.png" alt=""><img class="cl b" src="/img/sky-cloud.png" alt=""><img class="cl c" src="/img/sky-cloud.png" alt=""><span class="bow"></span><span class="hills"></span></div>
     <div class="arc" id="arc"></div>
     <div class="arc-note" id="arc-note">Pray, tap the tick, collect stars!</div>
   </header>
@@ -1216,27 +1252,26 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, updatePassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, query, where, arrayUnion, arrayRemove, getCountFromServer, addDoc, increment, orderBy, limit, serverTimestamp, deleteDoc, deleteField, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { initGames } from "/games.js";
-import { PETS, petPanel, petScene, choosePet, levelFor, petType } from "/pet.js";
+import { PETS, petPanel, petScene, choosePet, levelFor, petType, mainPet } from "/pet.js";
 import { initNudges } from "/nudges.js";
 import { rewardCard, rewardPanel, earned as rewardEarned, rewardStart, money } from "/rewards.js";
 import { openCertificate } from "/cert.js";
 import { initChat } from "/chat.js";
 import { initBuddies } from "/buddies.js";
-import { townSVG } from "/scene.js";
 import { verseCard } from "/verse.js";
 import { STORIES, storyOfWeek } from "/stories.js";
 import { surahCard, openSurah } from "/surah.js";
 import { SHOP, openShop, ownedSet } from "/shop.js";
 import { sfx, soundOn, setSound } from "/sounds.js";
 import { giftCard, openGifts, GIFT_START, BOX_PRICE } from "/gifts.js";
-import { initScreenPet } from "/screenpet.js";
+import { squishState, squishRow, squishPanel, showSquishy, LIST as SQUISHIES, SQUISH_START } from "/squishies.js";
 import { namesCard, mathsCard } from "/learn.js";
 let nudges = null;   // stickers between buddies (Realtime Database)
 import { loadTimes, prayerWindow, prayerToday, fmtTime, fmtIn, RAKATS, KIND_LABEL, openGuide } from "/prayer.js";
 let games = null;   // friends games (Realtime Database)
 
 // ---------- content ----------
-const IMG = n => `/img/${n}.png`;
+const IMG = n => `/img/${n}.${/^(kid|face)-/.test(n) ? "webp" : "png"}`;
 const img = (n, cls, alt="") => { const i = document.createElement("img"); i.src = IMG(n); i.alt = alt; if (cls) i.className = cls; i.decoding = "async"; return i; };
 const PRAYERS = [
   {k:"fajr", en:"Fajr", sub:"Dawn prayer"}, {k:"dhuhr", en:"Dhuhr", sub:"Midday prayer"}, {k:"asr", en:"Asr", sub:"Afternoon prayer"},
@@ -1260,6 +1295,10 @@ const GRADES = [
 ];
 const WEEKDAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const AVATARS = {
+  // new 3D pictures (img/kid-*.webp, img/face-*.webp). They fill the whole circle.
+  "kid-lilac":{name:"Lilac", bg:"#EADFFF", g:"New 3D kids"}, "kid-rose":{name:"Blossom", bg:"#FFE0EA", g:"New 3D kids"}, "kid-teal":{name:"Bookworm", bg:"#D8F4EE", g:"New 3D kids"}, "kid-sky":{name:"Sky", bg:"#D2F0FF", g:"New 3D kids"}, "kid-buns":{name:"Sunny", bg:"#FFF2B8", g:"New 3D kids"}, "kid-bow":{name:"Ribbon", bg:"#FFE3EE", g:"New 3D kids"}, "kid-pony":{name:"Breeze", bg:"#DDF5E3", g:"New 3D kids"}, "kid-afro":{name:"Sparkle", bg:"#FFE4D4", g:"New 3D kids"}, "kid-kumma":{name:"Champion", bg:"#D8F4EE", g:"New 3D kids"}, "kid-royal":{name:"Sultan", bg:"#F1E2FF", g:"New 3D kids"}, "kid-spike":{name:"Rocket", bg:"#FFE0EA", g:"New 3D kids"}, "kid-curls":{name:"Explorer", bg:"#DCE9FF", g:"New 3D kids"}, "kid-cap":{name:"Captain", bg:"#D2F0FF", g:"New 3D kids"}, "kid-smart":{name:"Inventor", bg:"#E2F7D6", g:"New 3D kids"}, "kid-music":{name:"Hero", bg:"#EADFFF", g:"New 3D kids"}, "kid-short":{name:"Ace", bg:"#D8F4EE", g:"New 3D kids"},
+  "face-cat":{name:"Kitten", bg:"#FFE0EA", g:"New 3D pets"}, "face-dog":{name:"Puppy", bg:"#FCEBD9", g:"New 3D pets"}, "face-husky":{name:"Husky", bg:"#DCE9FF", g:"New 3D pets"}, "face-fox":{name:"Fox cub", bg:"#FFE4D4", g:"New 3D pets"}, "face-rabbit":{name:"Bunny", bg:"#DDF5E3", g:"New 3D pets"}, "face-penguin":{name:"Penguin chick", bg:"#D2F0FF", g:"New 3D pets"}, "face-pelican":{name:"Pelican", bg:"#FFF2B8", g:"New 3D pets"}, "face-parrot":{name:"Parrot", bg:"#E0F5DE", g:"New 3D pets"}, "face-pony":{name:"Pony", bg:"#F5E6D8", g:"New 3D pets"}, "face-frog":{name:"Froggy", bg:"#E2F7D6", g:"New 3D pets"}, "face-plant":{name:"Sunflower", bg:"#FFF2B8", g:"New 3D pets"},
+  "face-dumpling":{name:"Dumpling", bg:"#FFE3EE", g:"Squishies"}, "face-cube":{name:"Jelly cube", bg:"#D2F0FF", g:"Squishies"}, "face-butter":{name:"Butter", bg:"#FFF2B8", g:"Squishies"}, "face-mochi":{name:"Mochi cat", bg:"#F1E2FF", g:"Squishies"}, "face-bear":{name:"Gummy bear", bg:"#E2F7D6", g:"Squishies"}, "face-berry":{name:"Strawberry", bg:"#FFE0EA", g:"Squishies"}, "face-peach":{name:"Peach", bg:"#FFE9DA", g:"Squishies"}, "face-toast":{name:"Bread loaf", bg:"#FCEBD9", g:"Squishies"},
   cat:{name:"Kitty", bg:"#FFE0EA", g:"Animals"}, bunny:{name:"Bunny", bg:"#DDF5E3", g:"Animals"}, bear:{name:"Bear", bg:"#FFEACC", g:"Animals"}, panda:{name:"Panda", bg:"#DCE9FF", g:"Animals"},
   fox:{name:"Fox", bg:"#FFE4D4", g:"Animals"}, owl:{name:"Owl", bg:"#EADFFF", g:"Animals"}, lion:{name:"Lion", bg:"#FFF2B8", g:"Animals"}, penguin:{name:"Penguin", bg:"#D2F0FF", g:"Animals"},
   frog:{name:"Froggy", bg:"#E2F7D6", g:"Animals"}, chick:{name:"Chick", bg:"#FFE3EE", g:"Animals"}, unicorn:{name:"Unicorn", bg:"#F1E2FF", g:"Animals"}, dino:{name:"Dino", bg:"#D8F4EE", g:"Animals"},
@@ -1302,7 +1341,6 @@ const $app = document.getElementById("app");
 const WIDE = matchMedia("(min-width: 1024px)");   // laptop layout switch
 WIDE.addEventListener("change", () => render());
 const $modal = document.getElementById("modal-root");
-document.getElementById("town").innerHTML = townSVG;
 let auth, db;
 let me = null;                 // {uid, username, name, avatar, joined, friends[]}
 const people = new Map();      // uid -> profile (me + racers)
@@ -1407,7 +1445,8 @@ async function sha(text){
 // ---------- the sky ----------
 // Phase of the day from the real prayer times (or the clock until times load), the sun/moon's place on the arc,
 // and one bead per prayer showing today's tick.
-const ARC_PT = i => { const a = Math.PI * (1 - i / 4); return {x:50 + 43 * Math.cos(a), y:86 - 58 * Math.sin(a)}; };
+const ARC_PT = i => { const a = Math.PI * (1 - i / 4); return {x:50 + 43 * Math.cos(a), y:50 - 42 * Math.sin(a)}; };   // the sun's path
+const balloons = new Map();   // one hot-air balloon per prayer; it takes off when the prayer is ticked
 function skyNow(){
   const now = new Date();
   if (timesOK){
@@ -1428,19 +1467,16 @@ function paintSky(){
   const $arc = document.getElementById("arc"); if (!$arc) return;
   const s = skyNow(); document.documentElement.dataset.sky = s.phase;
   const kid = me && !me.disabled ? me : null, st = kid ? dayStatuses(kid.uid, s.pt) : [];
-  const svg = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M7 86 A43 58 0 0 1 93 86" vector-effect="non-scaling-stroke"/></svg>`;
-  const body = el("span",{class:`sun ${s.phase === "night" ? "moon" : ""}`});
-  const bp = s.pos == null ? {x:66, y:2} : ARC_PT(s.pos);
-  body.style.left = `${bp.x}%`; body.style.top = `${bp.y - (s.pos == null ? 0 : 9)}%`;
-  const beads = PRAYERS.map((p, i) => {
-    const q = kid ? qazaOf(kid.uid, s.pt, p.k) : null, code = st[i] ? (q === "ok" ? "q" : st[i]) : "";
+  let $sun = $arc.querySelector(".sun"); if (!$sun){ $sun = el("span"); $arc.append($sun); }
+  $sun.className = `sun ${s.phase === "night" ? "moon" : ""}`; const bp = s.pos == null ? {x:60, y:6} : ARC_PT(s.pos); $sun.style.left = `${bp.x}%`; $sun.style.top = `${bp.y}%`;
+  PRAYERS.forEach((p, i) => {
+    const q = kid ? qazaOf(kid.uid, s.pt, p.k) : null, code = st[i] ? (q === "ok" ? "q" : st[i]) : "", up = code === "p" || code === "l" || code === "q";
     const lab = `${p.en}: ${code ? (code === "q" ? "done later" : STATUS[code].short.toLowerCase()) : s.cur === p.k ? "time to pray now" : "not ticked yet"}`;
-    const b = el("button",{type:"button", class:`bead ${code ? "s-" + code : ""} ${s.cur === p.k && !code ? "is-now" : ""}`, "aria-label":lab, title:lab,
-      onclick:() => { if (!kid || asParent) return; if (tab !== "salah") goTab("salah"); if (view.sel && view.sel !== s.pt){ view.sel = null; } view.open = p.k; render(); document.getElementById(`pr-${p.k}`)?.scrollIntoView({behavior:"smooth", block:"center"}); }},
-      el("span",{class:"bi"}, img(`p-${p.k}`)), el("span",{class:"bl"}, p.en));
-    const pt = ARC_PT(i); b.style.left = `${pt.x}%`; b.style.top = `${pt.y}%`; return b;
+    let b = balloons.get(p.k); if (!b){ b = el("button",{type:"button", style:`--i:${i}`}, el("span",{class:"bi"}, img(`bal-${p.k}`)), el("span",{class:"bl"}, p.en)); balloons.set(p.k, b); $arc.append(b); }
+    b.className = `bead b-${p.k} ${code ? "s-" + code : ""} ${up ? "up" : ""} ${s.cur === p.k && !code ? "is-now" : ""}`; b.title = lab; b.setAttribute("aria-label", lab);
+    b.onclick = () => { if (!kid || asParent) return; if (tab !== "salah") goTab("salah"); if (view.sel && view.sel !== s.pt){ view.sel = null; } view.open = p.k; render(); document.getElementById(`pr-${p.k}`)?.scrollIntoView({behavior:"smooth", block:"center"}); };
   });
-  $arc.innerHTML = svg; $arc.append(body, ...beads);
+  document.documentElement.classList.toggle("all-up", !!kid && fullDay(st));
   // who is here: the child's picture and name take the place of the site's name
   const mine = kid && !asParent, $me = document.getElementById("sky-me"), $tools = document.getElementById("sky-tools");
   document.getElementById("sky-name").textContent = mine ? `Salam, ${kid.name}!` : "Salah Tracker";
@@ -1779,7 +1815,37 @@ function petFood(uid){
   }
   return n;
 }
-const petCtx = () => ({el, img, me:() => me, food:petFood, todayCount:uid => dayStatuses(uid, curPrayerDay()).filter(s => s === "p" || s === "l").length + BONUS.filter(b => statusOf(uid, curPrayerDay(), b.k) === "p").length,
+// ---------- squishies (squishies.js): earned by prayers and tasks ----------
+function squishSteps(){
+  let n = Math.max(0, +me.squishTasks || 0); const today = todayStr();   // finished tasks: challenges, stories, maths, surahs
+  for (const [id, m] of marks) if (id.startsWith(me.uid + "_")) for (const [dd, day] of Object.entries(m.days || {})){
+    const d = `${m.month}-${dd}`; if (d < SQUISH_START || d > today) continue;
+    for (const [k, s] of Object.entries(day || {})) if (((s === "p" || s === "l") && isCounted(me.uid, d, k)) || ((s === "m" || s === "e") && qazaOf(me.uid, d, k) === "ok")) n++;
+  }
+  return n;
+}
+const squish = () => squishState(squishSteps());
+// Save something that also adds to a running total (pet food, spent stars, squishy tasks). The live update usually
+// brings the new totals before the save returns, so totals are set to "before + added", never added a second time.
+async function saveAdding(adds, more = {}){
+  const want = Object.fromEntries(Object.entries(adds).map(([k, n]) => [k, (+me[k] || 0) + n]));
+  await updateDoc(doc(db, "users", me.uid), {...more, ...Object.fromEntries(Object.entries(adds).map(([k, n]) => [k, increment(n)]))});
+  for (const [k, v] of Object.entries(want)) me[k] = Math.max(+me[k] || 0, v);
+}
+let corner = "pet";   // the Play page's first panel: the pet or the squishies
+const cornerTabs = () => asParent ? null : el("div",{class:"seg corner", role:"group", "aria-label":"Pet or squishies"},
+  [["pet", me.pet?.name || "My pet"], ["squish", "Squishies"]].map(([k, n]) => el("button",{type:"button", id:`corner-${k}`, "aria-pressed":String(corner === k), onclick:() => { corner = k; sfx("tap"); render(); }}, n)));
+const playCorner = () => corner === "squish" ? squishPanel({el, img, toast, corner:cornerTabs}, squish()) : petPanel(petCtx());
+function openSquishies(i){ corner = "squish"; if (i != null) showSquishy(i); goTab("play", "pet"); }
+let squishSeen = null;
+function checkSquish(){
+  if (!me || asParent || !marksLoaded) return;
+  const n = squish().n, key = `salah-squish-${me.uid}`;
+  if (squishSeen === null){ let v = null; try { v = localStorage.getItem(key); } catch {} squishSeen = v == null ? (n <= 1 ? 0 : n) : +v; }
+  if (n > squishSeen) party({squish:SQUISHIES.slice(squishSeen, n)});
+  if (n !== squishSeen){ squishSeen = Math.max(n, squishSeen); try { localStorage.setItem(key, String(squishSeen)); } catch {} }
+}
+const petCtx = () => ({el, img, corner:cornerTabs, me:() => me, food:petFood, todayCount:uid => dayStatuses(uid, curPrayerDay()).filter(s => s === "p" || s === "l").length + BONUS.filter(b => statusOf(uid, curPrayerDay(), b.k) === "p").length,
   nextPrayerName:() => nextPrayer()?.p.en, confetti, toast, openChooser:openPetChooser,
   stars:() => stars(), openShop:asParent ? null : openPetShop,
   save:async pet => { try { me.pet = pet; $modal.replaceChildren(); render(); await updateDoc(doc(db, "users", me.uid), {pet, petLevel:levelFor(petFood(me.uid))}); confetti(); toast(`Say hi to ${pet.name}!`, "e-hearts"); } catch { toast("Couldn't save. Try again.", "lock"); } }});
@@ -1791,8 +1857,7 @@ function openPetShop(){
     buy:async it => {
       const owned = ownedSet(me.shop); owned.add(it.id);
       const shop = {...(me.shop || {}), owned:[...owned].join(","), [it.kind]:it.id};
-      await updateDoc(doc(db, "users", me.uid), {shop, spent:increment(it.price)});
-      me.shop = shop; me.spent = (+me.spent || 0) + it.price; render();
+      await saveAdding({spent:it.price}, {shop}); me.shop = shop; render();
     },
     use:async (kind, id) => { const shop = {...(me.shop || {}), [kind]:id}; await updateDoc(doc(db, "users", me.uid), {shop}); me.shop = shop; render(); }});
 }
@@ -1830,12 +1895,12 @@ function challengesCard(){
   const list = todaysChallenges(), done = list.filter(k => CHALLENGES[k].test()).length;
   const claim = async k => {
     const c = [...claimed, k].join(",");
-    try { await updateDoc(doc(db, "users", me.uid), {ch:{day, claimed:c}, bonusFood:increment(2)}); me.ch = {day, claimed:c}; me.bonusFood = (+me.bonusFood || 0) + 2; sfx("coin"); confetti(); toast("+2 pet food! Well done!", "food"); render(); }
+    try { await saveAdding({bonusFood:2, squishTasks:1}, {ch:{day, claimed:c}}); me.ch = {day, claimed:c}; sfx("coin"); confetti(); toast("+2 pet food! Well done!", "food"); render(); }
     catch { toast("Couldn't save. Try again.", "lock"); }
   };
   return el("section",{class:"panel stack", id:"challenges"},
     el("div",{class:"row", style:"justify-content:space-between"},
-      secTitle("ch-target", "Today's challenges", "Finish one, then claim +2 pet food"),
+      secTitle("ch-target", "Today's challenges", "Finish one for +2 pet food and a step to your next squishy"),
       el("span",{class:"lvl-chip"}, `${done} of 3`)),
     el("div",{class:"stack", style:"gap:8px"}, list.map(k => { const ch = CHALLENGES[k], ok = ch.test(), got = claimed.has(k);
       return el("div",{class:`ch-row ${ok ? "ok" : ""}`}, img(ch.icon), el("span",{style:"flex:1;min-width:0"}, ch.text),
@@ -1890,7 +1955,7 @@ function openStory(story, week){
       const right = story.quiz.filter(([, a], i) => answers[i] === a).length;
       markToday("story");
       if (!me.stories?.[week] && !asParent){
-        try { await updateDoc(doc(db, "users", me.uid), {[`stories.${week}`]:story.id, bonusFood:increment(3)}); me.stories = {...(me.stories || {}), [week]:story.id}; me.bonusFood = (+me.bonusFood || 0) + 3; } catch {}
+        try { await saveAdding({bonusFood:3, squishTasks:1}, {[`stories.${week}`]:story.id}); me.stories = {...(me.stories || {}), [week]:story.id}; } catch {}
         toast(`${right} of 3 right! +3 pet food for reading the story`, "food");
       } else toast(`${right} of 3 right!`, "check");
       if (right === 3) confetti();
@@ -1911,7 +1976,7 @@ function learnSurahCard(){
   return surahCard({el, img, done:me.surahs || {}, open:s => openSurah({el, img, modal, toast, confetti}, s, {
     onLine:() => markToday("surah"),
     onLearned:async n => { if (asParent || me.surahs?.[n]) return;
-      try { await updateDoc(doc(db, "users", me.uid), {[`surahs.${n}`]:true, bonusFood:increment(5)}); me.surahs = {...(me.surahs || {}), [n]:true}; me.bonusFood = (+me.bonusFood || 0) + 5; } catch {} }})});
+      try { await saveAdding({bonusFood:5, squishTasks:1}, {[`surahs.${n}`]:true}); me.surahs = {...(me.surahs || {}), [n]:true}; } catch {} }})});
 }
 
 // ---------- Mystery Gift boxes (gifts.js): one welcome box + one for every full day of prayers from GIFT_START ----------
@@ -1925,13 +1990,13 @@ function giftsEarned(){
 const giftCtx = () => ({el, img, modal, toast, confetti, sfx, me:() => me, age:ageOf(me.dob), earned:giftsEarned, stars:() => stars(),
   save:async (patch, dup) => {
     if (asParent) throw new Error("grown-up");
-    const gifts = {...(me.gifts || {}), ...patch}, up = {gifts}; if (dup) up.bonusFood = increment(2);
-    await updateDoc(doc(db, "users", me.uid), up); me.gifts = gifts; if (dup) me.bonusFood = (+me.bonusFood || 0) + 2; render();
+    const gifts = {...(me.gifts || {}), ...patch};
+    await saveAdding(dup ? {bonusFood:2} : {}, {gifts}); me.gifts = gifts; render();
   },
   buy:async () => {
     if (asParent || stars() < BOX_PRICE) throw new Error("no");
     const gifts = {...(me.gifts || {}), bought:(+me.gifts?.bought || 0) + 1};
-    await updateDoc(doc(db, "users", me.uid), {gifts, spent:increment(BOX_PRICE)}); me.gifts = gifts; me.spent = (+me.spent || 0) + BOX_PRICE; render();
+    await saveAdding({spent:BOX_PRICE}, {gifts}); me.gifts = gifts; render();
   }});
 
 // ---------- Learn tab (learn.js) ----------
@@ -1940,12 +2005,12 @@ const learnCtx = () => ({el, img, modal, toast, confetti, sfx, me:() => me,
     if (asParent) return;
     const set = new Set(String(me.names || "").split(",").filter(Boolean)); if (set.has(String(n))) return;
     set.add(String(n)); const names = [...set].join(",");
-    await updateDoc(doc(db, "users", me.uid), {names, bonusFood:increment(1)}); me.names = names; me.bonusFood = (+me.bonusFood || 0) + 1; render();
+    await saveAdding({bonusFood:1}, {names}); me.names = names; render();
   },
   mathsDone:async () => {
     if (asParent || did("maths")) return;
     markToday("maths");
-    try { await updateDoc(doc(db, "users", me.uid), {bonusFood:increment(2)}); me.bonusFood = (+me.bonusFood || 0) + 2; toast("Brilliant maths! +2 pet food", "food"); } catch {}
+    try { await saveAdding({bonusFood:2, squishTasks:1}); toast("Brilliant maths! +2 pet food", "food"); } catch {}
   }});
 const guideCard = () => el("section",{class:"panel row"}, img("mosque", "g-ic"),
   el("div",{style:"flex:1;min-width:0"}, el("b",{}, "How to pray"), el("div",{class:"small muted"}, "Every step, what to say, and how many rakats")),
@@ -1969,35 +2034,17 @@ function ramadanCard(){
     img("s-diya", "rm-lamp"));
 }
 
-// ---------- the pet that runs around the screen (screenpet.js) ----------
-let petOnScreen = true; try { petOnScreen = localStorage.getItem("salah-screenpet") !== "off"; } catch {}
-let screenPet = null;
-function isNight(){
-  const n = new Date();
-  if (!timesOK){ const h = n.getHours(); return h >= 22 || h < 5; }
-  const d = curPrayerDay(), i = win(d, "isha"), f = win(addDays(d, 1), "fajr");
-  return !!i && n >= +i.start + 3600e3 && (!f || n < f.start);
-}
-function makeScreenPet(){
-  return initScreenPet({
-    visible:() => !!(me && marksLoaded && !asParent && !me.disabled && petOnScreen && me.pet && petType(me.pet.type) !== "plant" && tab === "salah"),
-    pet:() => ({type:petType(me.pet.type), name:me.pet.name, level:levelFor(petFood(me.uid))}),
-    kidName:() => me.name, isNight,
-    missedName:() => { const i = dayStatuses(me.uid, curPrayerDay()).indexOf("m"); return i >= 0 ? PRAYERS[i].en : null; }});
-}
-// A buddy's pet comes over to play (from their profile, or when they send a sticker)
+// ---------- playdates: a buddy's pet visits this pet's playground (from their profile, or when they send a sticker) ----------
 let lastVisit = 0;
 async function petPlaydate(uid, auto){
   const p = people.get(uid); if (!p?.pet || !me?.pet || asParent) return;
-  if (auto && (Date.now() - lastVisit < 60000 || !screenPet?.has())) return;
-  if (petType(p.pet.type) === "plant"){ if (!auto) toast(`${p.pet.name} is a plant, so it can't run over. Send a sticker instead!`, "pet-potted"); return; }
-  if (!petOnScreen || petType(me.pet.type) === "plant"){ if (!auto) toast(petType(me.pet.type) === "plant" ? "Playdates need an animal pet" : `Turn on "Pet running on screen" in settings (⋯) for playdates`, "e-hearts"); return; }
-  if (tab === "play") goTab("salah");
-  for (let k = 0; k < 40 && !screenPet?.has(); k++) await new Promise(r => setTimeout(r, 150));
-  if (!screenPet?.has()) return;
+  if (auto && (Date.now() - lastVisit < 60000 || !mainPet() || document.hidden)) return;
+  if (!auto){ corner = "pet"; goTab("play", "pet"); }
+  for (let k = 0; k < 60 && !mainPet(); k++) await new Promise(r => setTimeout(r, 150));
+  const home = mainPet(); if (!home) return auto ? null : toast("Couldn't bring the pet over right now. Try again!", "e-hearts");
   lastVisit = Date.now();
-  const ok = await screenPet.visit({type:petType(p.pet.type), level:p.petLevel || 1, petName:p.pet.name, owner:p.name});
-  if (!ok && !auto) toast("Couldn't bring the pet over right now. Try again!", "e-hearts");
+  const ok = await home.visit({type:petType(p.pet.type), level:p.petLevel || 1, petName:p.pet.name, owner:p.name}).catch(() => false);
+  if (!ok && !auto) toast("Another pet is already visiting. Try again soon!", "e-hearts");
 }
 // a soft tap sound for buttons in the games
 document.addEventListener("click", e => { if (e.target.closest?.(".game-screen button")) sfx("tap"); }, true);
@@ -2062,14 +2109,17 @@ function checkBadges(){
   }, 1200);
 }
 // New badges and a pet that grew are celebrated together, in one pop-up.
-let partyFor = {badges:[], level:0}, partyTimer = null;
-function party({badges = [], level = 0}){
-  partyFor.badges.push(...badges); partyFor.level = Math.max(partyFor.level, level);
-  clearTimeout(partyTimer); partyTimer = setTimeout(() => { const p = partyFor; partyFor = {badges:[], level:0}; queueModal(close => partyCard(p, close)); }, 1600);
+let partyFor = {badges:[], level:0, squish:[]}, partyTimer = null;
+function party({badges = [], level = 0, squish = []}){
+  partyFor.badges.push(...badges); partyFor.squish.push(...squish); partyFor.level = Math.max(partyFor.level, level);
+  clearTimeout(partyTimer); partyTimer = setTimeout(() => { const p = partyFor; partyFor = {badges:[], level:0, squish:[]}; queueModal(close => partyCard(p, close)); }, 1600);
 }
 const showNewBadges = list => party({badges:list});
-function partyCard({badges, level}, close){
-  confetti();
+function partyCard({badges, level, squish}, close){
+  confetti(); const sq = squish[squish.length - 1], squishBox = sq ? el("div",{class:"sq-won"}, img(sq.pic, "nb-img"), el("div",{}, el("b",{}, `New squishy: ${sq.name}!`), el("div",{class:"small muted"}, "Your prayers and tasks earned it."))) : null;
+  const squishGo = sq ? el("button",{class:"btn primary", id:"squish-go", onclick:() => { close(); openSquishies(SQUISHIES.indexOf(sq)); }}, "Squish it!") : null;
+  if (sq && !level && !badges.length) return el("div",{class:"stack new-badge", style:"align-items:center;text-align:center"}, el("h2",{}, "You earned a squishy!"), el("div",{class:"nb-glow"}, img(sq.pic, "nb-img")), el("p",{}, el("b",{}, sq.name)), el("p",{class:"muted"}, "Your prayers and tasks earned it. MashaAllah!"),
+    el("div",{class:"actions", style:"justify-content:center"}, el("button",{class:"btn ghost", onclick:close}, "Later"), squishGo));
   const one = badges.length === 1 && !level ? badges[0] : null;
   return el("div",{class:"stack new-badge", style:"align-items:center;text-align:center"},
     el("h2",{}, level ? `${me.pet.name} reached Level ${level}!` : one ? `New badge: ${one.name}` : `${badges.length} new badges!`),
@@ -2078,7 +2128,7 @@ function partyCard({badges, level}, close){
     one ? el("p",{class:"muted"}, `You earned it: ${one.hint.toLowerCase()}. MashaAllah, keep going!`) : null,
     badges.length && !one ? el("div",{class:"party-badges"}, badges.map(b => el("div",{class:"badge got"}, img(b.icon), el("b",{}, b.name), el("span",{}, b.hint)))) : null,
     level ? el("p",{class:"muted"}, badges.length ? `Your prayers made it grow, and you earned ${badges.length > 1 ? "new badges" : "a badge"} too. MashaAllah!` : "Your prayers made it grow. MashaAllah, keep it up!") : null,
-    el("button",{class:"btn primary", onclick:close},"Yay!"));
+    squishBox, el("div",{class:"actions", style:"justify-content:center"}, el("button",{class:`btn ${sq ? "ghost" : "primary"}`, onclick:close},"Yay!"), squishGo));
 }
 
 function openBuddy(uid){
@@ -2144,7 +2194,7 @@ function avatar(p, size=48){
   const st = p?.uid && people.has(p.uid) ? streak(p.uid) : 0;
   const tier = st >= 30 ? "gold" : st >= 7 ? "super" : st >= 1 ? "fire" : "";
   return el("span",{class:`avatar av-${size} ${tier ? `streak s-${tier}` : ""}`, style:`--av-bg:${AVATARS[key].bg}`, "aria-hidden":"true", title: st ? `${st}-day streak` : null},
-    img(key), tier ? el("span",{class:"flame"}, img(tier === "gold" ? "crown" : "fire"), el("b",{}, st)) : null);
+    img(key, /^(kid|face)-/.test(key) ? "full" : ""), tier ? el("span",{class:"flame"}, img(tier === "gold" ? "crown" : "fire"), el("b",{}, st)) : null);
 }
 const dots = st => el("div",{class:"dots"}, st.map(s => el("span",{class:`dot ${s||""}`})));
 function gradeChip(pct){ const g = gradeFor(pct); return g ? el("span",{class:`chip g-${g.key}`}, `${g.en} · ${pct}%`) : el("span",{class:"chip"},"No ticks yet"); }
@@ -2183,10 +2233,12 @@ function modal(content){
 const pinInput = id => el("input",{id, class:"pin-input", inputmode:"numeric", pattern:"[0-9]*", maxlength:"4", autocomplete:"off", type:"password"});
 function avatarPicker(current, onPick){
   const wrap = el("div",{class:"av-groups", role:"group", "aria-label":"Pick a picture"});
-  for (const group of ["Kids & heroes", "Animals", "Fun stuff"]){
-    const grid = el("div",{class:"av-grid"});
-    AV_KEYS.filter(k => AVATARS[k].g === group).forEach(key => grid.append(el("button",{type:"button", class:"av-pick", "aria-pressed":String(key===current),
-      onclick:(e)=>{ wrap.querySelectorAll(".av-pick").forEach(b=>b.setAttribute("aria-pressed", String(b===e.currentTarget))); onPick(key); }},
+  for (const group of ["New 3D kids", "New 3D pets", "Squishies", "Kids & heroes", "Animals", "Fun stuff"]){
+    const grid = el("div",{class:"av-grid"}), sq = group === "Squishies";
+    if (sq && (!me || asParent)) continue;                                   // squishy pictures come with the earned squishies
+    const mine = sq ? new Set(squish().got.map(q => `face-${q.k}`)) : null, locked = k => sq && !mine.has(k) && k !== current;
+    AV_KEYS.filter(k => AVATARS[k].g === group).forEach(key => grid.append(el("button",{type:"button", class:`av-pick ${locked(key) ? "locked" : ""}`, "aria-pressed":String(key===current), "aria-label":locked(key) ? `${AVATARS[key].name}, not earned yet` : null,
+      onclick:(e)=>{ if (locked(key)) return toast(`Earn the ${AVATARS[key].name.toLowerCase()} squishy to use this picture!`, "lock"); wrap.querySelectorAll(".av-pick").forEach(b=>b.setAttribute("aria-pressed", String(b===e.currentTarget))); onPick(key); }},
       avatar({avatar:key}, 48), AVATARS[key].name)));
     wrap.append(el("div",{class:"eyebrow"}, group), grid);
   }
@@ -2347,7 +2399,7 @@ function openProfileFeed(user, uid){
     if (me.theme && THEMES[me.theme]) applyTheme(me.theme);
     syncRacers(); chat?.sync(); buddies?.publishCard();
     refreshTimes();   // only reloads when the city changes
-    checkBadges(); checkPet();
+    checkBadges(); checkPet(); checkSquish();
     if (first){
       const n = new Date(); view.sel = null; view.calY = n.getFullYear(); view.calM = n.getMonth();
       if (!me.disabled){ handleInvite(); games?.start(); nudges?.start(); buddies?.start(); if (me.parentMsg?.text && !me.parentMsg.seen) setTimeout(showParentMsg, 1200); }
@@ -2361,7 +2413,7 @@ function openProfileFeed(user, uid){
   // A grown-up login loads the child's months in watchKidMonths(); badge and pet celebrations stay for the child.
   if (!asParent) sub("mymarks", () => onSnapshot(query(collection(db, "marks"), where("uid", "==", uid)), snap => {
     snap.docs.forEach(d => marks.set(d.id, structuredClone(d.data())));
-    marksLoaded = true; publishScore(); fetchRank(); checkBadges(); checkPet();
+    marksLoaded = true; publishScore(); fetchRank(); checkBadges(); checkPet(); checkSquish();
     render();
   }, () => toast("Couldn't load your ticks. Reload the page.", "lock")));
 }
@@ -2464,10 +2516,8 @@ function renderKid(){
     setStatus(sel, p.k, nv);
     if (parentMode) setApproved([{d:sel, p:p.k}], prayed ? true : null);   // a grown-up's own tick is approved
     sfx(prayed ? "tick" : nv ? "pop" : "undo");
-    if (!parentMode && isToday && prayed && !fullDay(dayStatuses(uid, sel))){ const r = document.getElementById(`tick-${p.k}`)?.getBoundingClientRect(); screenPet?.cheer(r ? r.left + r.width / 2 : null); }
-    if (!parentMode && isToday && nv === "m") screenPet?.sad(p.en);
     if (prayed){
-      if (fullDay(dayStatuses(uid, sel))){ confetti(); if (!parentMode && isToday) screenPet?.celebrate();
+      if (fullDay(dayStatuses(uid, sel))){ confetti();
         toast(!parentMode && isToday && sel >= GIFT_START ? `All 5 done, ${me.name}! You won a Mystery Gift` : `All 5 done! Amazing, ${me.name}!`, "party"); }
       else if (me.pet) toast(`${["Great job!","Well done!","Yum!","Awesome!"][Math.random()*4|0]} +1 food for ${me.pet.name}`, "food");
       else toast(["One more star!","Great job!","Well done!","Awesome!"][Math.random()*4|0], "star");
@@ -2595,22 +2645,20 @@ function renderKid(){
     setRow("palette", "Theme", "Change the colours", openThemes, "set-theme"),
     setRow("globe", "Name, birthday and city", `Prayer times are for ${loc().city}`, openProfile, "set-profile"),
     setRow("bell", soundOn() ? "Sounds are on" : "Sounds are off", "Tap to change", () => { setSound(!soundOn()); render(); }, "set-sound"),
-    me.pet && petType(me.pet.type) !== "plant" ? setRow("e-hearts", petOnScreen ? `${me.pet.name} lives on the Salah page` : `${me.pet.name} stays in the Play page`, "Tap to change", () => { petOnScreen = !petOnScreen; try { localStorage.setItem("salah-screenpet", petOnScreen ? "on" : "off"); } catch {} render(); }, "set-pet") : null,
     setRow("gift", "My plushie collection", null, () => openGifts(giftCtx(), "album"), "set-plush"),
     setRow("envelope", "Log out", null, logout, "set-out"));
   const petHint = me.pet ? null : el("button",{type:"button", class:"panel more-row pet-hint", onclick:() => goTab("play", "pet")}, img("pet-egg"), el("span",{}, "Choose your pet"), el("span",{class:"small muted"}, "Every prayer feeds it"), el("span",{class:"chev go", "aria-hidden":"true"}));
   const requests = buddies?.panel();
   const pages = {
     salah: wide([nowEl, news, requests, check, daySheet, petHint],
-      [challengesCard(), giftCard(giftCtx()), verseCard({el, img, read:did("verse"), onRead:() => { markToday("verse"); toast("MashaAllah! Keep reading every day.", "book"); }})]),
+      [squishRow({el, img}, squish(), () => openSquishies()), challengesCard(), giftCard(giftCtx()), verseCard({el, img, read:did("verse"), onRead:() => { markToday("verse"); toast("MashaAllah! Keep reading every day.", "book"); }})]),
     me: wide([profile, scores, badges, history(), gradeGuide()], [renderCalendar(), remindersCard(), settings]),
     learn: wide([learnHead(), guideCard(), namesCard(learnCtx()), mathsCard(learnCtx()), storyCard()], [learnSurahCard(), ramadanCard()]),
-    play: wide([petPanel(petCtx()), gamesEl], [requests, chatStrip, raceBoard()]),
+    play: wide([playCorner(), gamesEl], [requests, chatStrip, raceBoard()]),
   };
   show(bar, ...(pages[tab] || pages.salah));
   scheduleReminders();
   paintTabbar(true);
-  (screenPet ||= makeScreenPet()).sync();
 }
 
 function raceBoard(){

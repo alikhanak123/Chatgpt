@@ -1,0 +1,3 @@
+// The squishies there are, and their colours. (Small file: the app reads it without loading any 3D code.)
+export const COLOURS = {dumpling:["#ffd9c2", "#ff9fc0", "#b7a2ff", "#8fdcc2", "#8cc8ff"], cube:["#54c7ff", "#ff7fb5", "#a98bff", "#5fe0b0", "#ffc24d"], butter:["#ffd84f", "#ffc9d6", "#cfe8a8", "#d9c4ff"], mochi:["#fff4ec", "#ffcfe0", "#cfe3ff", "#f6d58e"], bear:["#ff5470", "#ffa62b", "#49c96d", "#4ea8ff", "#b06bff"], peach:["#ffb199", "#ffd0a8", "#ffa3b8"], toast:["#f0c078", "#e6a86a", "#f7d9a8"], berry:["#f0304f", "#ff7ba6", "#fff0ee"]};
+export const NAMES = {dumpling:"Dumpling", cube:"Jelly cube", butter:"Butter stick", mochi:"Mochi cat", bear:"Gummy bear", peach:"Peach", toast:"Bread loaf", berry:"Strawberry"};
