@@ -41,13 +41,21 @@ export function verseOfDay(date = new Date()){
   const [ref, simple] = VERSES[day % VERSES.length];
   return {ref, simple};
 }
+// The service puts "Bismillah…" in front of the first verse of a surah. It isn't part of that verse, so take it off.
+// The Arabic always comes from the service: this only cuts, it never writes any.
+const letters = w => w.normalize("NFD").replace(/[^\u0621-\u064A\u0671]/g, "").replace(/\u0671/g, "\u0627");
+export function dropBismillah(text){
+  const w = text.replace(/^\ufeff/, "").trim().split(/\s+/);
+  const opens = w.length > 4 && letters(w[0]) === "\u0628\u0633\u0645" && letters(w[1]).endsWith("\u0644\u0644\u0647") && letters(w[3]).endsWith("\u0644\u0631\u062d\u064a\u0645");
+  return opens ? w.slice(4).join(" ") : w.join(" ");
+}
 async function loadVerse(ref){
   const key = `verse:${ref}`;
-  try { const c = JSON.parse(localStorage.getItem(key) || "null"); if (c?.ar) return c; } catch {}
+  try { const c = JSON.parse(localStorage.getItem(key) || "null"); if (c?.ar) return {...c, ar:dropBismillah(c.ar)}; } catch {}
   const r = await fetch(`${API}/${ref}/editions/quran-uthmani,en.sahih,ar.alafasy`);
   const j = await r.json(); if (j.code !== 200) throw new Error("verse");
   const [ar, en, au] = j.data;
-  const v = {ar:ar.text, en:en.text, audio:au.audio, surah:ar.surah.englishName, surahMeaning:ar.surah.englishNameTranslation, n:ar.numberInSurah, s:ar.surah.number};
+  const v = {ar:dropBismillah(ar.text), en:en.text, audio:au.audio, surah:ar.surah.englishName, surahMeaning:ar.surah.englishNameTranslation, n:ar.numberInSurah, s:ar.surah.number};
   try { localStorage.setItem(key, JSON.stringify(v)); } catch {}
   return v;
 }

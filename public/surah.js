@@ -1,5 +1,6 @@
 // Salah Tracker — Learn a short surah: line by line, listen and repeat, then earn a sticker.
 // Arabic (Uthmani script), transliteration, Sahih International meaning and Mishary Alafasy's recitation come from alquran.cloud.
+import { dropBismillah } from "/verse.js";
 export const SURAHS = [
   {n:1,   name:"Al-Fatiha",  means:"The Opening"},
   {n:112, name:"Al-Ikhlas",  means:"Pure faith"},
@@ -15,14 +16,13 @@ export const SURAHS = [
 ];
 async function loadSurah(n){
   const key = `surah2:${n}`;
-  try { const c = JSON.parse(localStorage.getItem(key) || "null"); if (c?.length) return c; } catch {}
+  try { const c = JSON.parse(localStorage.getItem(key) || "null"); if (c?.length){ if (n !== 1) c[0].ar = dropBismillah(c[0].ar); return c; } } catch {}
   const j = await (await fetch(`https://api.alquran.cloud/v1/surah/${n}/editions/quran-uthmani,en.transliteration,en.sahih,ar.alafasy`)).json();
   if (j.code !== 200) throw new Error("surah");
   const [ar, tr, en, au] = j.data;
   const lines = ar.ayahs.map((a, i) => ({ar:a.text.replace(/^\ufeff/, ""), tr:tr.ayahs[i].text, en:en.ayahs[i].text, audio:au.ayahs[i].audio}));
   // the service puts "Bismillah…" in front of line 1 of every surah except Al-Fatiha; the sound and spelling of line 1 don't include it
-  const B = ar.ayahs[0].text.match(/^S+s+S+s+S+s+S+s+/);
-  if (n !== 1 && B && /^بِسْمِ/.test(lines[0].ar)) lines[0].ar = lines[0].ar.slice(B[0].length).trim();
+  if (n !== 1) lines[0].ar = dropBismillah(lines[0].ar);
   try { localStorage.setItem(key, JSON.stringify(lines)); } catch {}
   return lines;
 }

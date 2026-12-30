@@ -245,7 +245,7 @@ export function openSolo(type, {level = "medium", bots = 1, topic = "mixed"} = {
       frame(winner ? (winner === "me" ? "You win! 🎉" : `${names[winner]} wins!`) : myTurn ? "Your turn! Roll the dice." : `${names[ids[turn]]} is rolling…`,
         el("div",{class:"stack", style:"gap:12px"},
           el("div",{class:"sl-controls"}, dice ? el("div",{class:"dice-big"}, String(dice)) : el("div",{class:"dice empty"}), el("button",{class:"btn primary", disabled:!myTurn, onclick:roll}, img("die"), "Roll"), el("div",{class:"small muted", style:"flex:1;min-width:0"}, last)),
-          renderSLBoard({el, order:ids, pos, avatarOf:id => avs[id], colors:COLORS})),
+          renderSLBoard({el, order:ids, pos, avatarOf:id => avatar(avs[id], 48), colors:COLORS})),
         {done:!!winner, again:start, players, go:myTurn});
     }
     return start();

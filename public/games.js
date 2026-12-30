@@ -24,6 +24,7 @@ export const GAMES = {
 };
 // the newer games: rules in newgames.js, played online here or vs the computer through solo.js
 for (const [k, G] of Object.entries(KIT)) GAMES[k] = {name:G.name, icon:G.icon, blurb:G.blurb, kit:true, multi:!!G.multi, buddyOnly:!!G.buddyOnly};
+const TILE = {c4:"#E0405A", ttt:"#2E8BEA", chess:"#8A6A4A", memory:"#6D5BD0", snakes:"#17A35F", hockey:"#1C9BC9", rps:"#D98200", words:"#D93A62", quiz:"#7C4DEB"};   // tile colours
 const C4_COLS = 7, C4_ROWS = 6;
 const HOCKEY_WIN = 5;
 
@@ -89,7 +90,8 @@ export function initGames(ctx){
   function start(){
     if (!ready || inboxOff) return;
     inboxOff = onValue(ref(db, `inbox/${uid()}`), snap => {
-      inbox = snap.val() || {};
+      // invites count only when they come from an approved buddy
+      inbox = Object.fromEntries(Object.entries(snap.val() || {}).filter(([, e]) => e.status !== "invite" || (ctx.me()?.friends || []).includes(e.other)));
       for (const [gid, e] of Object.entries(inbox)) if (e.status === "invite" && !seenInvites.has(gid)){
         seenInvites.add(gid);
         if (seenInvites.size > 0) toast(`${nameOf(e.other)} wants to play ${GAMES[e.type]?.name || "a game"}!`, "game");
@@ -176,8 +178,8 @@ export function initGames(ctx){
     const mine = entries.filter(([,e]) => e.status !== "invite" && e.status !== "done");
 
     const gameCards = el("div",{class:"game-pick", role:"group", "aria-label":"Choose a game"},
-      Object.entries(GAMES).filter(([, g]) => mode === "cpu" ? !g.buddyOnly : !g.solo).map(([k,g]) => el("button",{type:"button", class:"gp", "aria-pressed":String(pick.type===k), onclick:()=>{pick.type=k; ctx.rerender();}},
-        img(g.icon), el("b",{}, g.name), el("span",{}, g.blurb))));
+      Object.entries(GAMES).filter(([, g]) => mode === "cpu" ? !g.buddyOnly : !g.solo).map(([k,g]) => el("button",{type:"button", class:"gp", id:`gp-${k}`, style:`--gc:${TILE[k] || "#6D5BD0"}`, "aria-pressed":String(pick.type===k), onclick:()=>{pick.type=k; ctx.rerender(); document.getElementById("arena")?.scrollIntoView({behavior:"smooth", block:"start"});}},
+        img(g.icon), el("b",{}, g.name))));
     const multi = !!GAMES[pick.type].multi;
     const seg = (items, cur, set, label) => el("div",{class:"seg", role:"group", "aria-label":label}, items.map(([k,l]) => el("button",{type:"button", "aria-pressed":String(cur===k), onclick:()=>{ set(k); ctx.rerender(); }}, l)));
     const topics = pick.type === "quiz" ? TOPICS : pick.type === "words" ? WORD_TOPICS : null;
@@ -193,7 +195,7 @@ export function initGames(ctx){
           ? el("div",{}, el("div",{class:"eyebrow", style:"margin-bottom:6px"},"Computer players"), seg([[1,"1"],[2,"2"],[3,"3"]], pick.bots, v => pick.bots = v, "Number of computer players"))
           : el("div",{}, el("div",{class:"eyebrow", style:"margin-bottom:6px"},"Difficulty"), seg(Object.entries(LEVEL_NAMES), pick.level, v => pick.level = v, "Difficulty")),
         topicPick,
-        el("button",{class:"btn primary", onclick:()=>openSolo(pick.type, {level:pick.level, bots:pick.bots, topic:pick.topic}, ctx)}, img("av-robot"), `Play ${GAMES[pick.type].name} vs computer`));
+        el("button",{class:"btn primary", onclick:()=>openSolo(pick.type, {level:pick.level, bots:pick.bots, topic:pick.topic}, ctx)}, img("av-robot"), "Play now"));
     } else {
       for (const f of [...pick.many]) if (!friends.includes(f)) pick.many.delete(f);
       if (multi && !pick.many.size && friends[0]) pick.many.add(friends[0]);
@@ -222,9 +224,11 @@ export function initGames(ctx){
         el("button",{class:"linkbtn", onclick:()=>dismiss(gid)},"remove"),
         (e.status === "playing" || e.status === "joined" || (e.status === "sent" && GAMES[e.type]?.multi)) ? el("button",{class:"btn primary sm", onclick:()=>openGame(gid)},"Open") : null))) : null,
       friends.length ? modeSeg : el("div",{class:"small muted"},"Invite a Salah Buddy to play together online. For now, play vs the computer!"),
-      el("div",{class:"eyebrow"},"Pick a game"),
-      gameCards,
-      choose);
+      el("div",{class:"arena", id:"arena"},
+        el("div",{class:"arena-top"}, img(GAMES[pick.type].icon), el("div",{}, el("b",{}, GAMES[pick.type].name), el("span",{}, GAMES[pick.type].blurb))),
+        choose),
+      el("h3",{},"All games"),
+      gameCards);
   }
 
   // ---------- game screen ----------

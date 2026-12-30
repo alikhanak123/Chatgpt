@@ -55,6 +55,8 @@ export function startAdmin({auth, db, el, img, avatar, toast, $app}){
         getDocs(query(collection(db, "activity"), orderBy("t", "desc"), limit(80))).catch(() => ({docs:[]})),
       ]);
       state.kids = us.docs.map(d => ({uid:d.id, ...d.data()}));
+      // birthday and city are in each child's private details (older profiles may still have them on the profile)
+      await Promise.all(state.kids.map(k => getDoc(doc(db, "users", k.uid, "private", "about")).then(s => Object.assign(k, s.data() || {})).catch(() => {})));
       state.marks = new Map(ms.docs.map(d => [d.id, d.data()]));
       state.activity = act.docs.map(d => d.data());
       const cfgDoc = (await getDoc(doc(db, "config", "app")).catch(() => null))?.data();
@@ -170,6 +172,10 @@ export function startAdmin({auth, db, el, img, avatar, toast, $app}){
           act(async () => {
             for (const id of [...state.marks.keys()].filter(id => id.startsWith(k.uid + "_"))) await deleteDoc(doc(db, "marks", id));
             await deleteDoc(doc(db, "leaderboard", k.uid)).catch(()=>{});
+            const salt = (await getDoc(doc(db, "users", k.uid, "private", "rank")).catch(() => null))?.data()?.salt;
+            if (salt){ const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${k.uid}:${salt}`)); await deleteDoc(doc(db, "ranks", [...new Uint8Array(h)].map(b => b.toString(16).padStart(2,"0")).join(""))).catch(()=>{}); }
+            for (const x of ["about", "asked", "rank", "buddies"]) await deleteDoc(doc(db, "users", k.uid, "private", x)).catch(()=>{});
+            await deleteDoc(doc(db, "cards", k.uid)).catch(()=>{});
             await deleteDoc(doc(db, "users", k.uid));
             state.open = null;
           }, "Data deleted");

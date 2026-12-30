@@ -11,36 +11,61 @@ service cloud.firestore {
       return signedIn() && get(/databases/$(database)/documents/users/$(kid)).data.get('parent', '') == request.auth.uid;
     }
 
-    // Kid profiles: any signed-in kid can open a profile they have the id for
-    // (needed to show buddies' names and pictures). Only the admin can list everyone.
+    // Kid profiles. Only the child, their grown-up, the admin and the child's own approved Salah Buddies can open one.
+    // Nobody can add themselves to a child's buddy list: each list is changed only by its own child (or their grown-up).
+    // A buddy may take only themselves off (when a buddy is removed).
     match /users/{uid} {
-      function onlyFriendsChanged() {
-        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['friends']);
-      }
-      // Becoming Salah Buddies: you may add only yourself to someone's list...
-      function joining() {
-        return onlyFriendsChanged()
-          && request.resource.data.friends.toSet() == resource.data.get('friends', []).toSet().union([request.auth.uid].toSet());
-      }
-      // ...and remove only yourself.
+      function isSelf() { return signedIn() && request.auth.uid == uid; }
+      function isMyParent() { return signedIn() && resource != null && resource.data.get('parent', '') == request.auth.uid; }
+      function isMyBuddy() { return signedIn() && resource != null && request.auth.uid in resource.data.get('friends', []); }
       function leaving() {
-        return onlyFriendsChanged()
-          && request.resource.data.friends.toSet() == resource.data.get('friends', []).toSet().difference([request.auth.uid].toSet());
+        return signedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['friends'])
+          && request.auth.uid in resource.data.get('friends', [])
+          && request.resource.data.friends.toSet() == resource.data.friends.toSet().difference([request.auth.uid].toSet());
       }
-      allow get: if signedIn();
+      allow get: if isSelf() || isAdmin() || isMyParent() || isMyBuddy();
       allow list: if isAdmin();
-      allow create: if signedIn() && request.auth.uid == uid;
-      // The grown-up may update the profile (message, name, city) but can't move the link to another login.
-      allow update: if signedIn() && (request.auth.uid == uid || joining() || leaving() || isAdmin()
-        || (resource.data.get('parent', '') == request.auth.uid && request.resource.data.get('parent', '') == request.auth.uid));
-      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if isSelf();
+      // The grown-up may update the profile (message, name, buddies) but can't move the link to another login.
+      allow update: if isSelf() || leaving() || isAdmin()
+        || (isMyParent() && request.resource.data.get('parent', '') == request.auth.uid);
+      allow delete: if isSelf() || isAdmin();
 
-      // Private things: the grown-up PIN (settings) and the prayer reward (reward).
-      // The child can read both; only the grown-up login or the admin may set the reward, so a child can't change their own prize.
+      // Private things: the grown-up PIN (settings), the prayer reward (reward), birthday and city (about),
+      // who this child asked to be buddies (asked) and the secret behind the ranking id (rank). Buddies can't read any of it.
+      // Only the grown-up login or the admin may set the reward, so a child can't change their own prize.
       match /private/{docId} {
         allow read: if signedIn() && (request.auth.uid == uid || isAdmin() || isParentOf(uid));
         allow write: if signedIn() && (isAdmin() || isParentOf(uid) || (docId != 'reward' && request.auth.uid == uid));
       }
+
+      // Buddy requests: users/<invited by>/requests/<who asks>. The asker creates it after tapping an invite link; the child
+      // who sent the link (or their grown-up) says yes by setting ok, or no by deleting it. The asker can't set ok.
+      match /requests/{from} {
+        function isAsker() { return signedIn() && request.auth.uid == from && from != uid; }
+        function isOwner() { return signedIn() && (request.auth.uid == uid || isParentOf(uid)); }
+        allow get: if isAsker() || isOwner() || isAdmin();
+        allow list: if isOwner() || isAdmin();
+        allow create: if isAsker()
+          && request.resource.data.keys().hasOnly(['name', 'avatar', 't']) && request.resource.data.keys().hasAll(['name', 'avatar', 't'])
+          && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 24
+          && request.resource.data.avatar is string && request.resource.data.avatar.size() <= 24
+          && request.resource.data.t == request.time;
+        allow update: if isOwner() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok']) && request.resource.data.ok == true;
+        allow delete: if isAsker() || isOwner() || isAdmin();
+      }
+    }
+
+    // Name cards: only a first name and a picture, so an invite can say who it is from. They can't be listed or searched.
+    match /cards/{uid} {
+      allow get: if signedIn();
+      allow list: if isAdmin();
+      allow create, update: if signedIn() && (request.auth.uid == uid || isParentOf(uid))
+        && request.resource.data.keys().hasOnly(['name', 'avatar'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 24
+        && request.resource.data.avatar is string && request.resource.data.avatar.size() <= 24;
+      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
     }
 
     // Prayer ticks: one doc per kid per month, id "<uid>_<YYYY-MM>".
@@ -66,7 +91,11 @@ service cloud.firestore {
       function members() { return pair.split('_'); }
       function isMember() { return signedIn() && members().size() == 2 && request.auth.uid in members(); }
       function buddy() { return members()[0] == request.auth.uid ? members()[1] : members()[0]; }
-      function areBuddies() { return buddy() in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('friends', []); }
+      // Both children must have each other on their lists, so nobody can write to a child who hasn't accepted them.
+      function areBuddies() {
+        return buddy() in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('friends', [])
+          && request.auth.uid in get(/databases/$(database)/documents/users/$(buddy())).data.get('friends', []);
+      }
       allow read: if (isMember() && areBuddies()) || isAdmin()
         || (members().size() == 2 && (isParentOf(members()[0]) || isParentOf(members()[1])));
       allow create: if isMember() && areBuddies()
@@ -77,12 +106,20 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // All-kids ranking: numbers only (no names). Everyone signed in can count; each kid writes their own.
-    match /leaderboard/{uid} {
+    // All-kids ranking: numbers only. Kids can count these, which also lets them list them, so the ids must not say who is who:
+    // each id is a fingerprint of the child's uid plus a random secret kept in users/<uid>/private/rank.
+    match /ranks/{rid} {
+      function ridOf(kid) {
+        return hashing.sha256(kid + ':' + get(/databases/$(database)/documents/users/$(kid)/private/rank).data.salt).toHexString().lower();
+      }
+      function owns() { return signedIn() && rid == ridOf(request.auth.uid); }
       allow read: if signedIn();
-      allow write: if signedIn() && (request.auth.uid == uid || isParentOf(uid))
-        && request.resource.data.keys().hasOnly(["wk","w","wb","mk","m","mb","t"]);
-      allow delete: if isAdmin();
+      allow create, update: if request.resource.data.keys().hasOnly(["wk","w","wb","mk","m","mb","t"]) && owns();
+      allow delete: if isAdmin() || owns();
+    }
+    // The old ranking used children's uids as ids, which let anyone collect them. Kept, but closed to everyone except the admin.
+    match /leaderboard/{uid} {
+      allow read, delete: if isAdmin();
     }
 
     // App settings (e.g. requireConfirm). Everyone reads; only the admin changes them.

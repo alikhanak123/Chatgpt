@@ -34,7 +34,7 @@ export function initChat(ctx){
     const want = new Set(me && ctx.enabled() && !ctx.readOnly() ? (me.friends || []) : []);
     for (const [u, off] of watching) if (!want.has(u)){ off(); watching.delete(u); last.delete(u); }
     for (const u of want) if (!watching.has(u)) watching.set(u, fs.onSnapshot(fs.query(msgs(pairOf(me.uid, u)), fs.orderBy("t", "desc"), fs.limit(1)),
-      snap => { const d = snap.docs[0]?.data(); if (d) last.set(u, {...d, t:tms(d.t)}); else last.delete(u); ctx.rerender(); }, () => {}));
+      snap => { const d = snap.docs[0]?.data(); if (d) last.set(u, {...d, t:tms(d.t)}); else last.delete(u); ctx.rerender(); }, () => watching.delete(u)));   // not buddies both ways yet: tried again later
   }
   function stop(){ for (const off of watching.values()) off(); watching.clear(); last.clear(); }
   const unreadFrom = u => { const m = last.get(u), me = ctx.me(); return m && me && m.from !== me.uid && m.t > getRead(pairOf(me.uid, u)) ? 1 : 0; };

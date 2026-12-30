@@ -35,7 +35,8 @@ export function initNudges(ctx){
     const me = ctx.me(); if (!db || !me || off) return;
     off = onValue(query(ref(db, `nudges/${me.uid}`), limitToLast(30)), snap => {
       const v = snap.val() || {};
-      inbox = Object.entries(v).map(([id, n]) => ({id, ...n})).sort((a, b) => b.t - a.t);
+      inbox = Object.entries(v).map(([id, n]) => ({id, ...n})).filter(n => (ctx.me()?.friends || []).includes(n.from))   // only from approved buddies
+        .sort((a, b) => b.t - a.t);
       // tidy up: remove nudges older than 7 days
       for (const n of inbox) if (Date.now() - n.t > 7*864e5) remove(ref(db, `nudges/${me.uid}/${n.id}`)).catch(()=>{});
       const seen = getSeen(); let fresh = inbox.filter(n => !seen.has(n.id) && Date.now() - n.t < 7*864e5).reverse();

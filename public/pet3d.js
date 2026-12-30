@@ -181,7 +181,9 @@ async function start(api, opts){
   const fill = new THREE.DirectionalLight("#CFE3FF", .45); fill.position.set(-4, 2.5, 3); scene.add(fill);
   const rim = new THREE.DirectionalLight("#FFFFFF", 1.4); rim.position.set(-2, 3.5, -5); scene.add(rim);
   // the ambient light takes the colour of the app's sky (dawn pink, noon blue, sunset orange…)
-  const skyTint = () => { const v = getComputedStyle(document.documentElement).getPropertyValue("--sky-b").trim(); if (v) hemi.color.set(v).lerp(new THREE.Color("#FFFFFF"), .55); };
+  const skyTint = () => { const v = getComputedStyle(document.documentElement).getPropertyValue("--sky-b").trim(); if (v) hemi.color.set(v).lerp(new THREE.Color("#FFFFFF"), .55);
+    const night = document.documentElement.dataset.sky === "night";   // moonlight in the garden
+    sun.color.set(night ? "#B9C2FF" : "#FFF1DC"); sun.intensity = night ? 1.15 : 2.1; hemi.intensity = night ? .4 : .7; };
   skyTint(); const tintT = setInterval(skyTint, 30000);
   buildGarden(scene, opts.ground || "#9BDB7C");
 

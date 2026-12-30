@@ -1,11 +1,12 @@
-// Salah Tracker — the pet that lives on the screen. It runs in to say salam when the app opens, gallops over and jumps
+// Salah Tracker — the pet that lives in the town under the sky, at the top of the Salah page (so it never covers words). It runs in to say salam when the app opens, gallops over and jumps
 // when a prayer is ticked, does a victory lap when all 5 are done, sleeps in its corner at night, and a buddy's pet can
-// come over to play. Each pet is a small see-through 3D box (its own little canvas) that moves along the bottom of the screen.
+// come over to play. Each pet is a small see-through 3D box (its own little canvas) that moves along the ground.
 import { petRig } from "/pet3d.js";
 import { sfx, PET_SOUND } from "/sounds.js";
 
 const W = 150, H = 126;                 // size of a pet's box on screen (CSS px)
-const RUN = 250, WALK = 70;             // px per second
+const SIZE = .82;                       // how big it looks in the scene
+const RUN = 210, WALK = 55;             // px per second
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -76,7 +77,7 @@ async function makePet(type, level){
       if (P.hopT > 0) P.hopT = Math.max(0, P.hopT - dt);
       if (P.happyT > 0 && !A.happy) P.happyT -= dt;
       const hopY = P.hopT > 0 ? Math.sin((1 - P.hopT / .5) * Math.PI) * P.hopH : 0;
-      box.style.transform = `translate(${Math.round(P.x - W / 2)}px, ${-Math.round(P.y - groundPx + hopY)}px)`;
+      box.style.transform = `translate(${Math.round(P.x - W / 2)}px, ${-Math.round(P.y - groundPx * SIZE + hopY)}px) scale(${SIZE})`;
       shadow.scale.setScalar(1 - Math.min(.5, hopY / 80));
       rig.anim?.reset?.(); rig.mixer.update(dt);
       rig.anim?.update(dt, P.t, {walking:moving, speed:moving ? 1 : 0, speedRaw:moving ? (P.mode === "run" ? 1.2 : .45) : 0, happy:P.happyT, sleepy:P.mode === "sleep"});
@@ -93,10 +94,12 @@ async function makePet(type, level){
 export function initScreenPet(ctx){
   let pet = null, key = "", loading = false, raf = 0, last = 0, token = 0, idleT = 12, greeted = false, visitor = null;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const layer = document.createElement("div"); layer.id = "pet-layer"; document.body.append(layer);
-  const ground = () => { const tb = document.getElementById("tabbar"); return (tb && !tb.hidden ? tb.offsetHeight : 0) + 6; };
-  const home = () => clamp(innerWidth * .2, 80, 110);
-  const near = x => clamp(x, 70, innerWidth - 70);
+  const layer = document.createElement("div"); layer.id = "pet-layer"; (document.getElementById("sky") || document.body).append(layer);
+  let seen = true; new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }).observe(layer);   // rest while scrolled away
+  const wide = () => layer.clientWidth || 340;
+  const ground = () => document.body.classList.contains("has-now") ? 34 : 30;   // just above the card that overlaps the scene
+  const home = () => clamp(wide() * .3, 96, 300);
+  const near = x => clamp(x, 60, wide() - 60);
 
   // run a little "play" of moves; starting a new one stops the old one
   const run = fn => { const my = ++token; idleT = 14 + Math.random() * 8;
@@ -106,7 +109,7 @@ export function initScreenPet(ctx){
 
   const loop = ts => {
     raf = requestAnimationFrame(loop);
-    if (document.hidden || !pet) return;
+    if (document.hidden || !seen || !pet){ last = 0; return; }
     const dt = Math.min(.05, (ts - (last || ts)) / 1000); last = ts;
     pet.y = visitor ? visitor.y = ground() : ground();
     pet.update(dt); visitor?.update(dt);
@@ -158,7 +161,7 @@ export function initScreenPet(ctx){
     pet.x = -60;
     run(async live => {
       await step(live, wait(500));
-      await step(live, pet.moveTo(near(innerWidth * .45), true));
+      await step(live, pet.moveTo(near(wide() * .45), true));
       pet.happy(); sfx(PET_SOUND[pet.type] || "pop");
       pet.bubble(`Salam, ${ctx.kidName()}!`, 2400);
       await step(live, wait(2600));
@@ -174,7 +177,7 @@ export function initScreenPet(ctx){
     if (!pet || visitor) return;
     run(async live => {
       if (pet.mode === "sleep"){ pet.bubble(""); pet.mode = "idle"; }
-      await step(live, pet.moveTo(near(x ?? innerWidth * .7), true));
+      await step(live, pet.moveTo(near(x == null ? wide() * .7 : x - layer.getBoundingClientRect().left), true));
       pet.happy(); pet.heart();
       pet.bubble(["Yay!", "MashaAllah!", "Great job!", "Yum, food!", "Well done!"][Math.random() * 5 | 0], 1800);
       await step(live, wait(1800));
@@ -189,12 +192,12 @@ export function initScreenPet(ctx){
       if (pet.mode === "sleep"){ pet.bubble(""); pet.mode = "idle"; }
       pet.bubble("All 5! Victory lap!", 2200);
       if (!reduce){
-        await step(live, pet.moveTo(innerWidth - 70, true)); pet.hop(40);
+        await step(live, pet.moveTo(wide() - 70, true)); pet.hop(40);
         await step(live, wait(350));
         await step(live, pet.moveTo(70, true)); pet.hop(40);
         await step(live, wait(350));
       }
-      await step(live, pet.moveTo(near(innerWidth / 2), true));
+      await step(live, pet.moveTo(near(wide() / 2), true));
       pet.happy(); pet.heart(); sfx("win");
       pet.bubble("You're a star!", 2000);
       await step(live, wait(900)); pet.happy(); pet.heart();
@@ -218,9 +221,9 @@ export function initScreenPet(ctx){
     let v;
     try { v = await makePet(friend.type, friend.level || 1); } catch { return false; }
     if (!pet){ v.dispose(); return false; }
-    visitor = v; layer.append(v.box); v.x = innerWidth + 70; v.y = ground(); v.dir = -1;
+    visitor = v; layer.append(v.box); v.x = wide() + 70; v.y = ground(); v.dir = -1;
     v.hit.addEventListener("click", () => { v.happy(); v.heart(); sfx(PET_SOUND[v.type] || "pop"); });
-    const mid = innerWidth / 2, gap = Math.min(70, innerWidth * .16);
+    const mid = wide() / 2, gap = Math.min(70, wide() * .16);
     run(async live => {
       if (pet.mode === "sleep"){ pet.bubble(""); pet.mode = "idle"; }
       v.bubble(`${friend.petName} is here!`, 2400);
@@ -232,15 +235,15 @@ export function initScreenPet(ctx){
       // a little game of chase
       if (!reduce){
         await step(live, Promise.all([v.moveTo(near(60), true), wait(350).then(() => pet.moveTo(near(150), true))]));
-        await step(live, Promise.all([v.moveTo(near(innerWidth - 60), true), wait(350).then(() => pet.moveTo(near(innerWidth - 150), true))]));
+        await step(live, Promise.all([v.moveTo(near(wide() - 60), true), wait(350).then(() => pet.moveTo(near(wide() - 150), true))]));
       }
       pet.face(1); v.face(-1); pet.happy(); v.happy(); pet.heart(); v.heart();
       v.bubble("Bye! See you soon!", 1600); await step(live, wait(1700));
-      await step(live, Promise.all([v.moveTo(innerWidth + 90, true), pet.moveTo(home(), false)]));
+      await step(live, Promise.all([v.moveTo(wide() + 90, true), pet.moveTo(home(), false)]));
     });
     // tidy up the visitor whether the play finished or was interrupted
     const end = Date.now() + 25000;
-    (async () => { while (visitor === v && Date.now() < end && !(v.x > innerWidth + 80)) await wait(300); v.dispose(); if (visitor === v) visitor = null; })();
+    (async () => { while (visitor === v && Date.now() < end && !(v.x > wide() + 80)) await wait(300); v.dispose(); if (visitor === v) visitor = null; })();
     return true;
   }
 
